@@ -1,0 +1,6 @@
+{
+  "name": "HSC Mission",
+  "description": "Offline-first HSC Science study mission tracker with preloaded Bengali syllabus chapters, progress analytics, exam countdown, custom missions, and JSON backup/restore.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

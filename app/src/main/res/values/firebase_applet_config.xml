@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8" standalone="no"?>
+<resources>
+    <string name="firestore_database_id" translatable="false">ai-studio-android-mahtab-8c22582f-6e5c-439f-abaf-8a6ea5a4a20a</string>
+    <string name="recaptcha_site_key" translatable="false">6LeU0jYuAAAAAHV1nrxoX1u_XvHKsx8Y2SRIfkdS</string>
+</resources>

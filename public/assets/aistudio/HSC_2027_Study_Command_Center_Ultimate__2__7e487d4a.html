@@ -1,0 +1,1955 @@
+<!DOCTYPE html>
+<html lang="bn" class="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#1e1b4b">
+    <meta name="description" content="HSC 2027 study planner with routine, spaced revision, exam tracker, weak-topic notebook and progress analytics.">
+    <link rel="manifest" href="./manifest.webmanifest">
+    <link rel="icon" href="./icon-192.png" type="image/png">
+    <link rel="apple-touch-icon" href="./icon-192.png">
+    <title>HSC 2027 — Ultimate Study Command Center</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Hind Siliguri', 'Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace']
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Hind Siliguri', 'Inter', sans-serif;
+            transition: background-color 0.25s ease, color 0.25s ease;
+        }
+        .checkbox-wrapper input:checked + div {
+            background-color: #10b981;
+            border-color: #10b981;
+            transform: scale(1.05);
+        }
+        .checkbox-wrapper input:checked + div svg {
+            display: block;
+            animation: checkPop 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        @keyframes checkPop {
+            0% { transform: scale(0.5); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        .glass-header {
+            background: linear-gradient(135deg, #1e1b4b 0%, #312e81 50%, #0f172a 100%);
+        }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        body { padding-bottom: max(4rem, env(safe-area-inset-bottom)); }
+        button, input, textarea, select { -webkit-tap-highlight-color: transparent; }
+        button { touch-action: manipulation; }
+        :focus-visible { outline: 3px solid #818cf8; outline-offset: 2px; }
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after { scroll-behavior: auto !important; animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 antialiased pb-16">
+
+    <!-- Top Header -->
+    <header class="glass-header text-white shadow-lg sticky top-0 z-30 border-b border-indigo-500/20">
+        <div class="max-w-4xl mx-auto px-4 py-3.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+            <div class="flex items-center justify-between">
+                <div>
+                    <div class="flex items-center gap-2">
+                        <span class="bg-indigo-500/30 border border-indigo-400/30 text-indigo-200 text-xs font-bold px-2.5 py-0.5 rounded-full">HSC 2027</span>
+                        <span id="shiftBadge" class="hidden bg-amber-400 text-slate-950 text-xs font-extrabold px-2.5 py-0.5 rounded-full">+0 দিন শিফট</span>
+                    </div>
+                    <h1 class="text-lg sm:text-xl font-bold mt-0.5 tracking-tight">PCMB Smart Routine Tracker</h1>
+                </div>
+
+                <!-- Mobile Dark Mode -->
+                <button onclick="toggleDarkMode()" class="sm:hidden p-2 rounded-xl bg-white/10 hover:bg-white/20 text-indigo-200 transition" title="ডার্ক/লাইট মোড">
+                    <svg id="sunIconMob" class="w-5 h-5 hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"></path></svg>
+                    <svg id="moonIconMob" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path></svg>
+                </button>
+            </div>
+
+            <div class="flex items-center gap-2.5">
+                <div class="flex items-center gap-3 text-xs bg-white/10 border border-white/10 px-3.5 py-2 rounded-2xl flex-1 sm:flex-initial justify-between">
+                    <div>
+                        <p class="text-indigo-200 text-[10px]">টার্গেট</p>
+                        <p id="finalTargetDate" class="font-bold text-white">৩০ এপ্রিল ২০২৭</p>
+                    </div>
+                    <div class="h-6 w-px bg-white/15"></div>
+                    <div>
+                        <p class="text-indigo-200 text-[10px]">সম্পন্ন</p>
+                        <p id="overallProgressText" class="font-bold text-emerald-400">০ / ১৫৪ দিন</p>
+                    </div>
+                    <div class="h-6 w-px bg-white/15"></div>
+                    <div>
+                        <p class="text-indigo-200 text-[10px]">ফোকাস টাইম</p>
+                        <p id="totalStudyTimeHeader" class="font-bold text-cyan-300 font-mono">0h 0m</p>
+                    </div>
+                </div>
+
+                <button id="installAppBtn" onclick="installApp()" class="hidden px-3 py-2.5 rounded-xl bg-cyan-400 hover:bg-cyan-300 text-slate-950 text-xs font-extrabold shadow-sm transition whitespace-nowrap" title="হোম স্ক্রিনে অ্যাপ ইনস্টল">⬇ ইনস্টল</button>
+
+                <!-- Desktop Dark Mode -->
+                <button onclick="toggleDarkMode()" class="hidden sm:flex p-2.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/10 text-indigo-200 transition" title="ডার্ক/লাইট মোড">
+                    <svg id="sunIconDesk" class="w-5 h-5 hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"></path></svg>
+                    <svg id="moonIconDesk" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path></svg>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="max-w-4xl mx-auto px-4 pt-5 space-y-5">
+
+        <!-- Toast Notification -->
+        <div id="toastBox" class="fixed bottom-5 right-5 left-5 sm:left-auto sm:w-96 bg-slate-900 dark:bg-slate-800 border border-slate-700 text-white px-4 py-3 rounded-2xl shadow-2xl transform translate-y-24 opacity-0 transition-all duration-300 z-50 flex items-center gap-3 pointer-events-none">
+            <div class="w-7 h-7 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center shrink-0">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+            </div>
+            <p id="toastMessage" class="text-sm font-medium"></p>
+        </div>
+
+        <!-- Confirmation Modal -->
+        <div id="confirmModal" class="fixed inset-0 bg-slate-950/70 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+            <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl max-w-md w-full p-6 shadow-2xl">
+                <h3 id="modalTitle" class="text-xl font-bold text-slate-900 dark:text-white">নিশ্চিত করো</h3>
+                <p id="modalDesc" class="text-slate-600 dark:text-slate-300 text-sm mt-2 leading-relaxed"></p>
+                <div class="mt-6 flex items-center justify-end gap-3">
+                    <button id="modalCancelBtn" class="px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition">বাতিল</button>
+                    <button id="modalConfirmBtn" class="px-5 py-2 rounded-xl text-sm font-semibold bg-amber-500 hover:bg-amber-600 text-white shadow-md transition">হ্যাঁ, নিশ্চিত</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- MAIN NAVIGATION OPTIONS BAR (No scrolling needed!) -->
+        <nav class="bg-white dark:bg-slate-900 p-1.5 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm grid grid-cols-2 sm:grid-cols-6 gap-1.5">
+            <button onclick="switchMainView('today')" id="navBtn_today" class="main-nav-btn py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 transition">
+                <span>📌 আজকের পড়া</span>
+            </button>
+            <button onclick="switchMainView('extra')" id="navBtn_extra" class="main-nav-btn py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 transition">
+                <span>➕ Extra Mission</span>
+                <span id="navExtraBadge" class="bg-purple-100 dark:bg-purple-500/30 text-purple-700 dark:text-purple-200 text-[10px] px-1.5 py-0.2 rounded-full">0</span>
+            </button>
+            <button onclick="switchMainView('timer')" id="navBtn_timer" class="main-nav-btn py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 transition">
+                <span>⏱️ Focus Timer</span>
+            </button>
+            <button onclick="switchMainView('routine')" id="navBtn_routine" class="main-nav-btn py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 transition">
+                <span>📅 ১৫৪ দিনের রুটিন</span>
+            </button>
+            <button onclick="switchMainView('stats')" id="navBtn_stats" class="col-span-2 sm:col-span-1 main-nav-btn py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 transition">
+                <span>📊 অগ্রগতি ও সেটিংস</span>
+            </button>
+            <button onclick="switchMainView('lab')" id="navBtn_lab" class="col-span-2 sm:col-span-1 main-nav-btn py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 transition">
+                <span>🧠 Study Lab</span>
+            </button>
+        </nav>
+
+        <!-- =========================================================
+             VIEW 1: TODAY'S ACTIVE MISSION (Default View)
+        ========================================================== -->
+        <section id="view_today" class="main-view-section bg-white dark:bg-slate-900 rounded-3xl shadow-sm border border-slate-200/80 dark:border-slate-800 overflow-hidden">
+            <!-- Top Navigation Bar inside Card -->
+            <div class="bg-slate-50 dark:bg-slate-800/60 border-b border-slate-100 dark:border-slate-800 px-5 py-3.5 flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2">
+                    <span class="relative flex h-2.5 w-2.5">
+                        <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-indigo-400 opacity-75"></span>
+                        <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-indigo-600 dark:bg-indigo-400"></span>
+                    </span>
+                    <span class="text-xs font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">Active Study Day</span>
+                </div>
+
+                <div class="flex items-center gap-1.5">
+                    <button onclick="navigateActiveDay(-1)" class="p-1.5 rounded-lg hover:bg-slate-200/70 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 transition" title="আগের দিন">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path></svg>
+                    </button>
+                    <span id="activeDayBadge" class="text-xs font-bold bg-indigo-100 dark:bg-indigo-500/20 text-indigo-700 dark:text-indigo-300 px-3 py-1 rounded-full">Day 1 of 154</span>
+                    <button onclick="navigateActiveDay(1)" class="p-1.5 rounded-lg hover:bg-slate-200/70 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 transition" title="পরের দিন">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>
+                    </button>
+                </div>
+            </div>
+
+            <div class="p-5 sm:p-6">
+                <!-- Badges -->
+                <div class="flex flex-wrap items-center gap-2 mb-2">
+                    <span id="activeDateText" class="text-sm font-bold text-indigo-600 dark:text-indigo-300 bg-indigo-50 dark:bg-indigo-500/15 px-3 py-1 rounded-lg">২৮ নভেম্বর ২০২৬</span>
+                    <span id="activeSubjectBadge" class="text-xs font-semibold text-slate-700 dark:text-slate-300 bg-slate-100 dark:bg-slate-800 px-2.5 py-1 rounded-lg">#১ • Physics 1st</span>
+                    <span id="activeChapterDayProgress" class="text-xs font-semibold text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-500/15 px-2.5 py-1 rounded-lg">অধ্যায়ের ১ম দিন / ২ দিন</span>
+                </div>
+
+                <!-- Chapter Title -->
+                <h2 id="activeChapterTitle" class="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white mt-1.5">ভেক্টর</h2>
+                <p id="activeRuleHint" class="text-sm text-slate-500 dark:text-slate-400 mt-1">পড়ার নিয়ম: বেসিক + প্রশ্ন অনুশীলন</p>
+
+                <!-- Primary Action Buttons -->
+                <div class="mt-5 grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <button id="markDayDoneBtn" onclick="toggleCurrentDayComplete()" class="px-4 py-3.5 rounded-2xl font-bold text-sm flex items-center justify-center gap-2 transition shadow-sm bg-emerald-600 hover:bg-emerald-700 text-white">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                        <span id="markDayDoneText">আজকের পড়া সম্পন্ন (টিক দাও)</span>
+                    </button>
+
+                    <button onclick="openMissDayModal()" class="px-4 py-3.5 rounded-2xl font-semibold text-sm flex items-center justify-center gap-2 bg-amber-50 dark:bg-amber-500/10 hover:bg-amber-100 dark:hover:bg-amber-500/20 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-500/30 transition">
+                        <svg class="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                        <span>আজকে মিস গেছে (কাল থেকে শুরু)</span>
+                    </button>
+                </div>
+
+                <!-- 5-Step Checklist -->
+                <div class="mt-6 pt-5 border-t border-slate-100 dark:border-slate-800">
+                    <div class="flex items-center justify-between mb-3">
+                        <h3 class="text-sm font-bold text-slate-700 dark:text-slate-200">আজকের অধ্যায়ের চেকলিস্ট</h3>
+                        <span id="checklistCounter" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">০ / ৫</span>
+                    </div>
+                    <div id="checklistContainer" class="space-y-2">
+                        <!-- Injected by JS -->
+                    </div>
+                </div>
+
+                <!-- Daily Note Box -->
+                <div class="mt-5 pt-4 border-t border-slate-100 dark:border-slate-800">
+                    <div class="flex items-center justify-between mb-1.5">
+                        <label for="dailyNoteInput" class="text-xs font-bold text-slate-600 dark:text-slate-400">আজকের নোট / বাকি থাকা টপিক (অটো সেভ)</label>
+                        <span id="noteSavedIndicator" class="text-[11px] text-emerald-500 font-semibold opacity-0 transition-opacity">সেভ হয়েছে ✓</span>
+                    </div>
+                    <textarea id="dailyNoteInput" rows="2" oninput="saveDailyNote()" placeholder="যেমন: আজকের কোন সূত্র বা অঙ্কটা কালকে আবার রিভিশন দিতে হবে..." class="w-full rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-3.5 py-2 text-sm text-slate-800 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500 transition"></textarea>
+                </div>
+            </div>
+        </section>
+
+        <!-- =========================================================
+             VIEW 2: EXTRA MISSION (Bangla / English / ICT / Personal)
+        ========================================================== -->
+        <section id="view_extra" class="main-view-section hidden bg-white dark:bg-slate-900 rounded-3xl shadow-sm border border-slate-200/80 dark:border-slate-800 p-5 sm:p-6">
+            <div class="flex items-center justify-between mb-2">
+                <div>
+                    <span class="text-xs font-bold uppercase tracking-wider text-purple-600 dark:text-purple-400 bg-purple-50 dark:bg-purple-500/15 px-2.5 py-0.5 rounded-full" id="extraViewDayLabel">Day 1 • ২৮ নভেম্বর</span>
+                    <h2 class="text-xl font-bold text-slate-900 dark:text-white mt-1.5">আজকের অতিরিক্ত মিশন (বাংলা / English / ICT)</h2>
+                </div>
+                <span id="extraMissionCountBadge" class="text-xs font-bold bg-purple-100 dark:bg-purple-500/20 text-purple-700 dark:text-purple-300 px-3 py-1 rounded-full">০ টি</span>
+            </div>
+            <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mb-4">মূল PCMB রুটিনের পাশাপাশি আজকে বাংলা, ইংরেজি বা অন্য যা পড়তে চাও তা এখানে যোগ করে টিক দাও।</p>
+
+            <!-- Form -->
+            <form onsubmit="addCustomMission(event)" class="flex gap-2 mb-4">
+                <input id="customMissionInput" type="text" placeholder="যেমন: আজকে বাংলা ১ম পত্র 'অপরিচিতা' পড়তে হবে..." class="flex-1 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-4 py-3 text-sm text-slate-800 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-purple-500">
+                <button type="submit" class="px-5 py-3 rounded-xl bg-purple-600 hover:bg-purple-700 text-white font-bold text-sm shadow-sm transition shrink-0">
+                    + যোগ করো
+                </button>
+            </form>
+
+            <!-- Quick Preset Chips -->
+            <div class="flex flex-wrap gap-2 mb-5">
+                <button type="button" onclick="quickAddMission('বাংলা ১ম/২য় পত্র পড়া ও অনুশীলন')" class="text-xs font-semibold px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-purple-100 dark:hover:bg-purple-500/20 text-slate-700 dark:text-slate-300 transition">+ বাংলা</button>
+                <button type="button" onclick="quickAddMission('English Grammar & Writing')" class="text-xs font-semibold px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-purple-100 dark:hover:bg-purple-500/20 text-slate-700 dark:text-slate-300 transition">+ English</button>
+                <button type="button" onclick="quickAddMission('ICT অধ্যায় রিভিশন')" class="text-xs font-semibold px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-purple-100 dark:hover:bg-purple-500/20 text-slate-700 dark:text-slate-300 transition">+ ICT</button>
+                <button type="button" onclick="quickAddMission('বোর্ড প্রশ্ন সলভ করা')" class="text-xs font-semibold px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-purple-100 dark:hover:bg-purple-500/20 text-slate-700 dark:text-slate-300 transition">+ বোর্ড CQ</button>
+            </div>
+
+            <!-- List -->
+            <div id="customMissionsList" class="space-y-2.5">
+                <!-- Injected by JS -->
+            </div>
+        </section>
+
+        <!-- =========================================================
+             VIEW 3: FOCUS STUDY TIMER
+        ========================================================== -->
+        <section id="view_timer" class="main-view-section hidden bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900 text-white rounded-3xl shadow-lg border border-indigo-500/20 p-6 sm:p-8 text-center">
+            <div class="inline-flex items-center gap-2 bg-white/10 px-3.5 py-1 rounded-full text-xs font-bold text-cyan-300 mb-4">
+                <span class="w-2 h-2 rounded-full bg-cyan-400 animate-pulse"></span>
+                <span>DEEP FOCUS STUDY TIMER</span>
+            </div>
+
+            <p id="timerActiveSubjectLabel" class="text-sm text-indigo-200 mb-2">চলমান অধ্যায়: ভেক্টর</p>
+
+            <div id="timerDisplay" class="font-mono text-6xl sm:text-7xl font-extrabold tracking-tight text-white my-4" aria-live="off">
+                25:00
+            </div>
+            <div class="max-w-md mx-auto h-2 rounded-full bg-white/15 overflow-hidden mb-3" role="progressbar" aria-label="Focus session progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+                <div id="timerProgressBar" class="h-full rounded-full bg-cyan-400 transition-all duration-300" style="width:0%"></div>
+            </div>
+            <p id="timerSessionStatus" class="text-xs text-indigo-200 mb-4">সেশন শুরু করলে সময় এখানে হিসাব হবে</p>
+
+            <p id="todayFocusLoggedText" class="text-xs sm:text-sm font-mono text-emerald-300 mb-6">আজকের দিনে মোট পড়া হয়েছে: ০ মিনিট</p>
+
+            <!-- Presets -->
+            <div class="flex items-center justify-center gap-2 mb-6">
+                <button onclick="setTimerPreset(25)" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-white/10 hover:bg-white/20 transition">২৫ মিনিট (Pomodoro)</button>
+                <button onclick="setTimerPreset(50)" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-white/10 hover:bg-white/20 transition">৫০ মিনিট (Deep Study)</button>
+                <button onclick="setTimerPreset(90)" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-white/10 hover:bg-white/20 transition">৯০ মিনিট (Exam Mode)</button>
+            </div>
+
+            <!-- Controls -->
+            <div class="max-w-sm mx-auto grid grid-cols-3 gap-3">
+                <button id="timerStartBtn" onclick="toggleTimer()" class="col-span-2 py-3.5 rounded-2xl font-bold text-base bg-cyan-500 hover:bg-cyan-400 text-slate-950 transition shadow-lg">
+                    শুরু করো (Start)
+                </button>
+                <button onclick="resetTimer()" class="py-3.5 rounded-2xl font-semibold text-sm bg-white/10 hover:bg-white/20 text-white transition">
+                    রিসেট
+                </button>
+            </div>
+        </section>
+
+        <!-- =========================================================
+             VIEW 4: FULL 154-DAY ROUTINE & DIRECT JUMP
+        ========================================================== -->
+        <section id="view_routine" class="main-view-section hidden space-y-4">
+            <!-- Quick Jump & Search Panel -->
+            <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 p-4 shadow-sm grid grid-cols-1 sm:grid-cols-12 gap-3">
+                <!-- Search -->
+                <div class="sm:col-span-4 relative">
+                    <input id="routineSearchInput" type="text" oninput="handleSearchRoutine(this.value)" placeholder="অধ্যায় খুঁজুন (যেমন: জৈব, ভেক্টর)..." class="w-full rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 pl-9 pr-3 py-2.5 text-xs sm:text-sm text-slate-800 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                    <svg class="w-4 h-4 text-slate-400 absolute left-3 top-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+                </div>
+
+                <!-- Dropdown -->
+                <div class="sm:col-span-5">
+                    <select id="chapterJumpSelect" onchange="jumpToChapter(this.value)" class="w-full rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-3 py-2.5 text-xs sm:text-sm text-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                        <option value="">সরাসরি অধ্যায় সিলেক্ট করুন (১–৪৬)...</option>
+                    </select>
+                </div>
+
+                <!-- Day Jump -->
+                <div class="sm:col-span-3 flex gap-1.5">
+                    <input id="dayJumpInput" type="number" min="1" max="154" placeholder="Day (1-154)" class="w-full rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-3 py-2.5 text-xs sm:text-sm text-slate-800 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                    <button onclick="jumpToSpecificDayNumber()" class="px-3.5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs shrink-0 transition">যান</button>
+                </div>
+            </div>
+
+            <!-- Paper / Subject Filter Pills -->
+            <div id="subjectTabs" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
+                <!-- Injected by JS -->
+            </div>
+
+            <!-- Routine Cards List -->
+            <div id="routineListContainer" class="space-y-4">
+                <!-- Injected by JS -->
+            </div>
+        </section>
+
+        <!-- =========================================================
+             VIEW 5: SUBJECT ANALYTICS & SETTINGS
+        ========================================================== -->
+        <section id="view_stats" class="main-view-section hidden space-y-5">
+            <div class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200/80 dark:border-slate-800 p-5 sm:p-6 shadow-sm">
+                <h2 class="text-lg font-bold text-slate-900 dark:text-white mb-4">বিষয়ভিত্তিক সিলেবাস অগ্রগতি</h2>
+                <div id="subjectAnalyticsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
+                    <!-- Injected by JS -->
+                </div>
+            </div>
+
+            <div class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200/80 dark:border-slate-800 p-5 sm:p-6 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                    <h3 class="text-base font-bold text-slate-900 dark:text-white">রুটিন শিফট ও রিসেট কন্ট্রোল</h3>
+                    <p id="statShiftText" class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-0.5">বর্তমান রুটিন শিফট: ০ দিন</p>
+                </div>
+                <div class="flex flex-wrap items-center gap-2.5">
+                    <button id="undoShiftBtn" onclick="undoShiftDay()" class="hidden px-4 py-2 rounded-xl text-xs font-bold bg-amber-100 dark:bg-amber-500/20 text-amber-800 dark:text-amber-300 hover:opacity-80 transition">
+                        শিফট ১ দিন কমাও (-1 Day)
+                    </button>
+                    <button onclick="openResetModal()" class="px-4 py-2 rounded-xl text-xs font-bold bg-rose-50 dark:bg-rose-500/15 text-rose-600 dark:text-rose-400 border border-rose-200 dark:border-rose-500/30 hover:bg-rose-100 transition">
+                        সম্পূর্ণ রুটিন রিসেট করো
+                    </button>
+                </div>
+            </div>
+
+            <div class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200/80 dark:border-slate-800 p-5 sm:p-6 shadow-sm">
+                <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                    <div>
+                        <h3 class="text-base font-bold text-slate-900 dark:text-white">ডেটা ব্যাকআপ ও রিস্টোর</h3>
+                        <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1">প্রগ্রেস এই ব্রাউজার/ডিভাইসে সেভ হয়। ফোন বদলালে বা ব্রাউজার ডেটা মুছলে JSON ব্যাকআপ দিয়ে ফিরিয়ে আনবে।</p>
+                    </div>
+                    <span id="storageStatus" class="text-xs font-semibold text-emerald-600 dark:text-emerald-400">লোকাল সেভ চালু</span>
+                </div>
+                <div class="flex flex-wrap gap-2 mt-4">
+                    <button onclick="exportBackup()" class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-bold transition">⬇ Backup Download</button>
+                    <button onclick="document.getElementById('backupFileInput').click()" class="px-4 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs sm:text-sm font-bold transition">⬆ Restore Backup</button>
+                    <input id="backupFileInput" type="file" accept=".json,application/json" class="hidden" onchange="importBackupFile(event)">
+                </div>
+                <p class="text-[11px] text-slate-400 dark:text-slate-500 mt-3">ব্যাকআপে routine progress, notes, missions, timer, revision, test marks ও weak-topic data থাকবে। রিস্টোর করলে বর্তমান ডেটা প্রতিস্থাপিত হবে।</p>
+            </div>
+        </section>
+
+
+        <!-- =========================================================
+             VIEW 6: STUDY LAB — REVISION, TESTS, WEAK TOPICS, GOALS
+        ========================================================== -->
+        <section id="view_lab" class="main-view-section hidden space-y-5">
+            <div class="rounded-3xl bg-gradient-to-br from-indigo-950 via-slate-900 to-slate-950 p-5 sm:p-6 text-white shadow-lg border border-indigo-500/20">
+                <div class="flex flex-wrap justify-between items-start gap-3">
+                    <div>
+                        <span class="text-[11px] font-extrabold tracking-widest text-cyan-300 uppercase">Personal performance system</span>
+                        <h2 class="text-2xl font-extrabold mt-1">Study Lab</h2>
+                        <p class="text-sm text-slate-300 mt-1">শুধু অধ্যায় শেষ নয়—রিভিশন, পরীক্ষা ও ভুলের হিসাবও রাখো।</p>
+                    </div>
+                    <span class="rounded-full bg-white/10 border border-white/10 px-3 py-1.5 text-xs font-bold">Offline-first • Auto Save</span>
+                </div>
+                <div class="grid grid-cols-3 gap-2.5 mt-5">
+                    <div class="rounded-2xl bg-white/10 p-3">
+                        <p class="text-[10px] text-indigo-200">রিভিশন বাকি</p>
+                        <p id="labDueCount" class="text-2xl font-extrabold mt-1">০</p>
+                    </div>
+                    <div class="rounded-2xl bg-white/10 p-3">
+                        <p class="text-[10px] text-indigo-200">দুর্বল টপিক</p>
+                        <p id="labWeakCount" class="text-2xl font-extrabold mt-1">০</p>
+                    </div>
+                    <div class="rounded-2xl bg-white/10 p-3">
+                        <p class="text-[10px] text-indigo-200">মডেল টেস্ট</p>
+                        <p id="labTestCount" class="text-2xl font-extrabold mt-1">০</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Weekly goal and streak -->
+            <div class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200/80 dark:border-slate-800 p-5 shadow-sm">
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                    <div>
+                        <h3 class="font-bold text-slate-900 dark:text-white">সাপ্তাহিক Study Goal</h3>
+                        <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Timer ও Manual Log-এ রেকর্ড হওয়া সময় দিয়ে হিসাব হবে</p>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <input id="weeklyTargetInput" type="number" min="1" max="80" step="1" class="w-20 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-2.5 py-2 text-sm font-bold text-center" value="14" onchange="saveWeeklyTarget()" aria-label="সাপ্তাহিক লক্ষ্য ঘণ্টা">
+                        <span class="text-xs text-slate-500 dark:text-slate-400">ঘণ্টা / সপ্তাহ</span>
+                    </div>
+                </div>
+                <div class="mt-4 flex items-end justify-between gap-2">
+                    <p id="weeklyStudyValue" class="text-2xl font-extrabold text-indigo-600 dark:text-indigo-300">০h ০m</p>
+                    <p id="weeklyStudyPercent" class="text-sm font-bold text-slate-600 dark:text-slate-300">০%</p>
+                </div>
+                <div class="h-3 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden mt-2">
+                    <div id="weeklyStudyBar" class="h-full bg-gradient-to-r from-indigo-500 to-cyan-400 rounded-full transition-all" style="width:0%"></div>
+                </div>
+                <div class="flex flex-wrap items-center justify-between gap-2 mt-4">
+                    <p id="weeklyGoalHint" class="text-xs text-slate-500 dark:text-slate-400">এই সপ্তাহের অগ্রগতি এখানে দেখা যাবে।</p>
+                    <p id="studyStreakText" class="text-xs font-bold text-amber-600 dark:text-amber-300">🔥 ০ দিনের streak</p>
+                </div>
+                <div class="mt-4 pt-4 border-t border-slate-100 dark:border-slate-800 flex flex-wrap gap-2">
+                    <input id="manualStudyMinutes" type="number" min="1" max="600" placeholder="মিনিট" class="w-24 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-3 py-2 text-sm">
+                    <button onclick="addManualStudyTime()" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold">+ Manual Study Log</button>
+                    <button onclick="copyWeeklyReport()" class="px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 text-xs font-bold">সাপ্তাহিক রিপোর্ট কপি</button>
+                </div>
+                <p class="text-[10px] text-slate-400 mt-2">Manual log শুধু তখন ব্যবহার করবে, যখন timer চালাতে পারোনি। একই পড়ার সময় দুইবার যোগ করবে না।</p>
+            </div>
+
+            <!-- Spaced repetition -->
+            <div class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200/80 dark:border-slate-800 p-5 shadow-sm">
+                <div class="flex flex-wrap items-start justify-between gap-3">
+                    <div>
+                        <h3 class="font-bold text-slate-900 dark:text-white">Spaced Revision Scheduler</h3>
+                        <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">১, ৩, ৭, ১৫ ও ৩০ দিন পর রিভিশনের রিমাইন্ডার লিস্ট</p>
+                    </div>
+                    <button onclick="addRevisionPlanForSelected()" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold">+ বর্তমান অধ্যায় যোগ</button>
+                </div>
+                <div id="revisionQueue" class="space-y-2.5 mt-4"></div>
+                <div id="revisionCompletedList" class="mt-4"></div>
+            </div>
+
+            <!-- Exam / marks tracker -->
+            <div class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200/80 dark:border-slate-800 p-5 shadow-sm">
+                <div class="flex flex-wrap justify-between items-start gap-3">
+                    <div>
+                        <h3 class="font-bold text-slate-900 dark:text-white">Exam & Marks Tracker</h3>
+                        <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">মডেল টেস্ট, অধ্যায় টেস্ট ও বোর্ড প্রশ্নের নম্বর রাখো</p>
+                    </div>
+                    <button onclick="exportExamCSV()" class="px-3 py-2 rounded-xl bg-emerald-50 dark:bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 text-xs font-bold border border-emerald-200 dark:border-emerald-500/20">CSV Export</button>
+                </div>
+                <form onsubmit="addExamResult(event)" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 mt-4">
+                    <input id="examNameInput" required maxlength="70" placeholder="পরীক্ষার নাম" class="col-span-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-3 py-2.5 text-sm">
+                    <select id="examSubjectInput" class="rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-3 py-2.5 text-sm">
+                        <option>Physics 1st</option><option>Physics 2nd</option><option>Chemistry 1st</option><option>Chemistry 2nd</option><option>Math 1st</option><option>Math 2nd</option><option>Biology 1st</option><option>Biology 2nd</option><option>Bangla</option><option>English</option><option>ICT</option><option>Other</option>
+                    </select>
+                    <input id="examDateInput" type="date" required class="rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-3 py-2.5 text-sm">
+                    <input id="examObtainedInput" type="number" min="0" step="0.5" required placeholder="পেয়েছ" class="rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-3 py-2.5 text-sm">
+                    <input id="examTotalInput" type="number" min="1" step="0.5" required placeholder="মোট নম্বর" class="rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-3 py-2.5 text-sm">
+                    <button type="submit" class="col-span-2 sm:col-span-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-3 text-sm font-bold">+ ফলাফল সেভ করো</button>
+                </form>
+                <div id="examSummary" class="mt-4"></div>
+                <div id="examResultsList" class="space-y-2.5 mt-3"></div>
+            </div>
+
+            <!-- Weak topic / error notebook -->
+            <div class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200/80 dark:border-slate-800 p-5 shadow-sm">
+                <div>
+                    <h3 class="font-bold text-slate-900 dark:text-white">Weak Topic & Mistake Notebook</h3>
+                    <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">যে টপিক বুঝতে সমস্যা হয় বা পরীক্ষায় ভুল করো, সেটা লিখে রাখো</p>
+                </div>
+                <form onsubmit="addWeakTopic(event)" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mt-4">
+                    <select id="weakSubjectInput" class="rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-3 py-2.5 text-sm">
+                        <option>Physics</option><option>Chemistry</option><option>Math</option><option>Biology</option><option>Bangla</option><option>English</option><option>ICT</option><option>Other</option>
+                    </select>
+                    <input id="weakTopicInput" required maxlength="90" placeholder="টপিক / সূত্র / প্রশ্নের নাম" class="rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-3 py-2.5 text-sm">
+                    <textarea id="weakProblemInput" rows="2" maxlength="500" placeholder="কোথায় আটকে যাচ্ছ? (ঐচ্ছিক)" class="sm:col-span-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-3 py-2.5 text-sm"></textarea>
+                    <button type="submit" class="sm:col-span-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white px-4 py-3 text-sm font-bold">+ দুর্বল টপিক সেভ করো</button>
+                </form>
+                <div id="weakTopicsList" class="space-y-2.5 mt-4"></div>
+            </div>
+        </section>
+
+    </main>
+
+    <script>
+        // ==========================================
+        // 1. MASTER ROUTINE DATA (Exact 154 Days - PCMB Rotational)
+        // ==========================================
+        const MASTER_CHAPTERS = [
+            // ━━━━━━ PCMB 1ST PAPER (1–23 | 68 Days) ━━━━━━
+            { id: 'ch_1', num: 1, part: '1st Paper', subject: 'Physics 1st', group: 'Physics', title: 'ভেক্টর', days: 2 },
+            { id: 'ch_2', num: 2, part: '1st Paper', subject: 'Chemistry 1st', group: 'Chemistry', title: 'গুণগত রসায়ন', days: 5 },
+            { id: 'ch_3', num: 3, part: '1st Paper', subject: 'Math 1st', group: 'Math', title: 'ম্যাট্রিক্স ও নির্ণায়ক', days: 2 },
+            { id: 'ch_4', num: 4, part: '1st Paper', subject: 'Biology 1st', group: 'Biology', title: 'কোষ ও এর গঠন', days: 3 },
+            { id: 'ch_5', num: 5, part: '1st Paper', subject: 'Physics 1st', group: 'Physics', title: 'গতিবিদ্যা', days: 3 },
+            { id: 'ch_6', num: 6, part: '1st Paper', subject: 'Chemistry 1st', group: 'Chemistry', title: 'পর্যায়বৃত্ত ধর্ম ও রাসায়নিক বন্ধন', days: 7 },
+            { id: 'ch_7', num: 7, part: '1st Paper', subject: 'Math 1st', group: 'Math', title: 'সরলরেখা', days: 3 },
+            { id: 'ch_8', num: 8, part: '1st Paper', subject: 'Biology 1st', group: 'Biology', title: 'কোষ বিভাজন', days: 2 },
+            { id: 'ch_9', num: 9, part: '1st Paper', subject: 'Physics 1st', group: 'Physics', title: 'নিউটনের বলবিদ্যা', days: 4 },
+            { id: 'ch_10', num: 10, part: '1st Paper', subject: 'Chemistry 1st', group: 'Chemistry', title: 'রাসায়নিক পরিবর্তন', days: 5 },
+            { id: 'ch_11', num: 11, part: '1st Paper', subject: 'Math 1st', group: 'Math', title: 'সংযুক্ত কোণের ত্রিকোণমিতিক অনুপাত', days: 3 },
+            { id: 'ch_12', num: 12, part: '1st Paper', subject: 'Biology 1st', group: 'Biology', title: 'টিস্যু ও টিস্যুতন্ত্র', days: 2 },
+            { id: 'ch_13', num: 13, part: '1st Paper', subject: 'Physics 1st', group: 'Physics', title: 'কাজ, শক্তি ও ক্ষমতা', days: 3 },
+            { id: 'ch_14', num: 14, part: '1st Paper', subject: 'Math 1st', group: 'Math', title: 'অন্তরীকরণ', days: 4 },
+            { id: 'ch_15', num: 15, part: '1st Paper', subject: 'Biology 1st', group: 'Biology', title: 'জীবপ্রযুক্তি', days: 2 },
+            { id: 'ch_16', num: 16, part: '1st Paper', subject: 'Physics 1st', group: 'Physics', title: 'মহাকর্ষ ও অভিকর্ষ', days: 2 },
+            { id: 'ch_17', num: 17, part: '1st Paper', subject: 'Math 1st', group: 'Math', title: 'ত্রিকোণমিতি অনুপাত', days: 2 },
+            { id: 'ch_18', num: 18, part: '1st Paper', subject: 'Biology 1st', group: 'Biology', title: 'ব্রায়ফাইটা', days: 2 },
+            { id: 'ch_19', num: 19, part: '1st Paper', subject: 'Physics 1st', group: 'Physics', title: 'পর্যায়বৃত্ত গতি', days: 3 },
+            { id: 'ch_20', num: 20, part: '1st Paper', subject: 'Math 1st', group: 'Math', title: 'বৃত্ত', days: 3 },
+            { id: 'ch_21', num: 21, part: '1st Paper', subject: 'Biology 1st', group: 'Biology', title: 'নগ্নবীজী', days: 2 },
+            { id: 'ch_22', num: 22, part: '1st Paper', subject: 'Physics 1st', group: 'Physics', title: 'আদর্শ গ্যাস', days: 2 },
+            { id: 'ch_23', num: 23, part: '1st Paper', subject: 'Math 1st', group: 'Math', title: 'ভেক্টর', days: 2 },
+
+            // ━━━━━━ PCMB 2ND PAPER (24–46 | 78 Days) ━━━━━━
+            { id: 'ch_24', num: 24, part: '2nd Paper', subject: 'Physics 2nd', group: 'Physics', title: 'তাপগতিবিদ্যা', days: 3 },
+            { id: 'ch_25', num: 25, part: '2nd Paper', subject: 'Chemistry 2nd', group: 'Chemistry', title: 'পরিবেশ রসায়ন', days: 5 },
+            { id: 'ch_26', num: 26, part: '2nd Paper', subject: 'Math 2nd', group: 'Math', title: 'জটিল সংখ্যা', days: 3 },
+            { id: 'ch_27', num: 27, part: '2nd Paper', subject: 'Biology 2nd', group: 'Biology', title: 'প্রাণীর বিভিন্নতা ও শ্রেণিবিন্যাস', days: 3 },
+            { id: 'ch_28', num: 28, part: '2nd Paper', subject: 'Physics 2nd', group: 'Physics', title: 'স্থির তড়িৎ', days: 3 },
+            { id: 'ch_29', num: 29, part: '2nd Paper', subject: 'Chemistry 2nd', group: 'Chemistry', title: 'জৈব রসায়ন', days: 15 },
+            { id: 'ch_30', num: 30, part: '2nd Paper', subject: 'Math 2nd', group: 'Math', title: 'বহুপদী ও বহুপদী সমীকরণ', days: 3 },
+            { id: 'ch_31', num: 31, part: '2nd Paper', subject: 'Biology 2nd', group: 'Biology', title: 'প্রাণীর পরিচিতি (হাইড্রা)', days: 2 },
+            { id: 'ch_32', num: 32, part: '2nd Paper', subject: 'Physics 2nd', group: 'Physics', title: 'চলতড়িৎ', days: 4 },
+            { id: 'ch_33', num: 33, part: '2nd Paper', subject: 'Chemistry 2nd', group: 'Chemistry', title: 'পরিমাণগত রসায়ন', days: 7 },
+            { id: 'ch_34', num: 34, part: '2nd Paper', subject: 'Math 2nd', group: 'Math', title: 'কণিক', days: 4 },
+            { id: 'ch_35', num: 35, part: '2nd Paper', subject: 'Biology 2nd', group: 'Biology', title: 'পরিপাক ও শোষণ', days: 2 },
+            { id: 'ch_36', num: 36, part: '2nd Paper', subject: 'Physics 2nd', group: 'Physics', title: 'ভৌত আলোকবিজ্ঞান', days: 2 },
+            { id: 'ch_37', num: 37, part: '2nd Paper', subject: 'Math 2nd', group: 'Math', title: 'বিপরীত ত্রিকোণমিতিক ফাংশন ও ত্রিকোণমিতিক সমীকরণ', days: 3 },
+            { id: 'ch_38', num: 38, part: '2nd Paper', subject: 'Biology 2nd', group: 'Biology', title: 'রক্ত ও সংবহন', days: 3 },
+            { id: 'ch_39', num: 39, part: '2nd Paper', subject: 'Physics 2nd', group: 'Physics', title: 'আধুনিক পদার্থবিজ্ঞানের সূচনা', days: 2 },
+            { id: 'ch_40', num: 40, part: '2nd Paper', subject: 'Math 2nd', group: 'Math', title: 'যোগাশ্রয়ী প্রোগ্রাম', days: 1 },
+            { id: 'ch_41', num: 41, part: '2nd Paper', subject: 'Biology 2nd', group: 'Biology', title: 'শ্বসন ও শ্বাসক্রিয়া', days: 2 },
+            { id: 'ch_42', num: 42, part: '2nd Paper', subject: 'Physics 2nd', group: 'Physics', title: 'পরমাণু মডেল', days: 2 },
+            { id: 'ch_43', num: 43, part: '2nd Paper', subject: 'Math 2nd', group: 'Math', title: 'বাস্তব সংখ্যা', days: 2 },
+            { id: 'ch_44', num: 44, part: '2nd Paper', subject: 'Biology 2nd', group: 'Biology', title: 'রেচন (বর্জ্য নিষ্কাশন)', days: 2 },
+            { id: 'ch_45', num: 45, part: '2nd Paper', subject: 'Physics 2nd', group: 'Physics', title: 'নিউক্লীয় পদার্থবিজ্ঞান', days: 2 },
+            { id: 'ch_46', num: 46, part: '2nd Paper', subject: 'Math 2nd', group: 'Math', title: 'সম্ভাবনা', days: 3 },
+
+            // ━━━━━━ FINAL REVISION (8 Days) ━━━━━━
+            { id: 'rev_1', num: 47, part: 'Revision', subject: 'Revision', group: 'Revision', title: 'Final Revision — Physics 1st', days: 1 },
+            { id: 'rev_2', num: 48, part: 'Revision', subject: 'Revision', group: 'Revision', title: 'Final Revision — Physics 2nd', days: 1 },
+            { id: 'rev_3', num: 49, part: 'Revision', subject: 'Revision', group: 'Revision', title: 'Final Revision — Chemistry 1st', days: 1 },
+            { id: 'rev_4', num: 50, part: 'Revision', subject: 'Revision', group: 'Revision', title: 'Final Revision — Chemistry 2nd', days: 1 },
+            { id: 'rev_5', num: 51, part: 'Revision', subject: 'Revision', group: 'Revision', title: 'Final Revision — Math 1st', days: 1 },
+            { id: 'rev_6', num: 52, part: 'Revision', subject: 'Revision', group: 'Revision', title: 'Final Revision — Math 2nd', days: 1 },
+            { id: 'rev_7', num: 53, part: 'Revision', subject: 'Revision', group: 'Revision', title: 'Final Revision — Biology 1st', days: 1 },
+            { id: 'rev_8', num: 54, part: 'Revision', subject: 'Revision', group: 'Revision', title: 'Final Revision — Biology 2nd', days: 1 }
+        ];
+
+        const DAILY_CHECKLIST_ITEMS = [
+            "আজকের অধ্যায়ের থিওরি শেষ",
+            "বইয়ের উদাহরণ বুঝেছি",
+            "প্রয়োজনীয় অঙ্ক/CQ অনুশীলন করেছি",
+            "MCQ অনুশীলন করেছি",
+            "আজকের পড়া নিজে যাচাই করেছি"
+        ];
+
+        const SUBJECT_FILTERS = [
+            { id: 'ALL', label: 'সব (১৫৪ দিন)' },
+            { id: '1st Paper', label: '1st Paper (১–২৩)' },
+            { id: '2nd Paper', label: '2nd Paper (২৪–৪৬)' },
+            { id: 'Revision', label: 'Revision (৮ দিন)' },
+            { id: 'Physics 1st', label: 'Physics 1st' },
+            { id: 'Physics 2nd', label: 'Physics 2nd' },
+            { id: 'Chemistry 1st', label: 'Chemistry 1st' },
+            { id: 'Chemistry 2nd', label: 'Chemistry 2nd' },
+            { id: 'Math 1st', label: 'Math 1st' },
+            { id: 'Math 2nd', label: 'Math 2nd' },
+            { id: 'Biology 1st', label: 'Biology 1st' },
+            { id: 'Biology 2nd', label: 'Biology 2nd' }
+        ];
+
+        const BASE_START_DATE = new Date(2026, 10, 28); // Initial plan start: 28 Nov 2026
+        const STORAGE_KEY = 'hsc2027_pro_command_v4'; // Keep v4 key to preserve existing progress
+
+        // ==========================================
+        // 2. STATE & DATA STRUCTURES
+        // ==========================================
+        let appState = {
+            shiftDays: 0,
+            completedDays: {},
+            checklists: {},
+            customMissions: {},
+            dailyNotes: {},
+            studyMinutes: {},
+            studySeconds: {},
+            startDate: '2026-11-28',
+            lastOpenedDate: null,
+            selectedDayIndex: 0,
+            activeView: 'today',
+            activeFilter: 'ALL',
+            searchQuery: '',
+            darkMode: false,
+            weeklyTargetHours: 14,
+            revisionTasks: [],
+            examResults: [],
+            weakTopics: []
+        };
+
+        let ALL_DAYS = [];
+        let timerInterval = null;
+        let timerSecondsLeft = 25 * 60;
+        let timerPresetSeconds = 25 * 60;
+        let timerRunning = false;
+        let timerDeadline = null;
+        let timerLastTickAt = 0;
+        let timerSessionDayIndex = null;
+        let storageAvailable = true;
+        let deferredInstallPrompt = null;
+
+        function buildDaysList() {
+            ALL_DAYS = [];
+            let globalDayCounter = 0;
+            MASTER_CHAPTERS.forEach(chap => {
+                for (let d = 1; d <= chap.days; d++) {
+                    ALL_DAYS.push({
+                        dayIndex: globalDayCounter,
+                        dayNumber: globalDayCounter + 1,
+                        chapterId: chap.id,
+                        chapterNum: chap.num,
+                        part: chap.part,
+                        subject: chap.subject,
+                        group: chap.group,
+                        chapterTitle: chap.title,
+                        chapterTotalDays: chap.days,
+                        chapterDayNum: d
+                    });
+                    globalDayCounter++;
+                }
+            });
+        }
+
+        // ==========================================
+        // 3. LOCAL STORAGE & THEME
+        // ==========================================
+        function loadState() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+                        appState = { ...appState, ...parsed };
+                    }
+                }
+                if (!appState.studySeconds || typeof appState.studySeconds !== 'object') appState.studySeconds = {};
+                if (!appState.studyMinutes || typeof appState.studyMinutes !== 'object') appState.studyMinutes = {};
+                normalizeCustomMissions();
+                if (!Array.isArray(appState.revisionTasks)) appState.revisionTasks = [];
+                if (!Array.isArray(appState.examResults)) appState.examResults = [];
+                if (!Array.isArray(appState.weakTopics)) appState.weakTopics = [];
+                appState.weeklyTargetHours = Math.min(80, Math.max(1, Number(appState.weeklyTargetHours) || 14));
+                if (!Number.isInteger(appState.selectedDayIndex)) appState.selectedDayIndex = 0;
+                appState.selectedDayIndex = Math.max(0, Math.min(ALL_DAYS.length - 1, appState.selectedDayIndex));
+                if (!Number.isFinite(Number(appState.shiftDays)) || Number(appState.shiftDays) < 0) appState.shiftDays = 0;
+            } catch (e) {
+                storageAvailable = false;
+                console.error("Storage load error:", e);
+            }
+            applyTheme();
+        }
+
+        function saveState() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+                storageAvailable = true;
+            } catch (e) {
+                storageAvailable = false;
+                console.error("Storage save error:", e);
+            }
+        }
+
+        function toggleDarkMode() {
+            appState.darkMode = !appState.darkMode;
+            saveState();
+            applyTheme();
+        }
+
+        function applyTheme() {
+            const htmlEl = document.documentElement;
+            const sunDesk = document.getElementById('sunIconDesk');
+            const moonDesk = document.getElementById('moonIconDesk');
+            const sunMob = document.getElementById('sunIconMob');
+            const moonMob = document.getElementById('moonIconMob');
+
+            if (appState.darkMode) {
+                htmlEl.classList.add('dark');
+                if (sunDesk) sunDesk.classList.remove('hidden');
+                if (moonDesk) moonDesk.classList.add('hidden');
+                if (sunMob) sunMob.classList.remove('hidden');
+                if (moonMob) moonMob.classList.add('hidden');
+            } else {
+                htmlEl.classList.remove('dark');
+                if (sunDesk) sunDesk.classList.add('hidden');
+                if (moonDesk) moonDesk.classList.remove('hidden');
+                if (sunMob) sunMob.classList.add('hidden');
+                if (moonMob) moonMob.classList.remove('hidden');
+            }
+        }
+
+        // ==========================================
+        // 4. DATE & BANGLA HELPERS
+        // ==========================================
+        const BN_MONTHS = ["জানুয়ারি", "ফেব্রুয়ারি", "মার্চ", "এপ্রিল", "মে", "জুন", "জুলাই", "আগস্ট", "সেপ্টেম্বর", "অক্টোবর", "নভেম্বর", "ডিসেম্বর"];
+        const BN_DAYS = ["রবিবার", "সোমবার", "মঙ্গলবার", "বুধবার", "বৃহস্পতিবার", "শুক্রবার", "শনিবার"];
+
+        function toBnNum(num) {
+            const bnDigits = ['০', '১', '২', '৩', '৪', '৫', '৬', '৭', '৮', '৯'];
+            return String(num).replace(/\d/g, d => bnDigits[d]);
+        }
+
+        function localDateKey(date = new Date()) {
+            const y = date.getFullYear();
+            const m = String(date.getMonth() + 1).padStart(2, '0');
+            const d = String(date.getDate()).padStart(2, '0');
+            return `${y}-${m}-${d}`;
+        }
+
+        function getRoutineStartDate() {
+            if (appState.startDate && /^\d{4}-\d{2}-\d{2}$/.test(appState.startDate)) {
+                const [y, m, d] = appState.startDate.split('-').map(Number);
+                return new Date(y, m - 1, d);
+            }
+            return new Date(BASE_START_DATE.getTime());
+        }
+
+        function getShiftedDate(dayIndex) {
+            const d = getRoutineStartDate();
+            d.setDate(d.getDate() + dayIndex + (Number(appState.shiftDays) || 0));
+            return d;
+        }
+
+        // On a new calendar date, automatically select the scheduled day.
+        // Manual navigation remains intact for the rest of that same date.
+        function syncSelectedDayToCalendar() {
+            const todayKey = localDateKey();
+            if (appState.lastOpenedDate === todayKey) return;
+            const today = new Date();
+            const todayMidnight = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+            const start = getRoutineStartDate();
+            const calendarOffset = Math.floor((todayMidnight.getTime() - start.getTime()) / 86400000);
+            const planIndex = calendarOffset - (Number(appState.shiftDays) || 0);
+            if (calendarOffset >= 0) {
+                appState.selectedDayIndex = Math.max(0, Math.min(ALL_DAYS.length - 1, planIndex));
+            } else {
+                appState.selectedDayIndex = 0;
+            }
+            appState.lastOpenedDate = todayKey;
+            saveState();
+        }
+
+        function formatBnDate(dateObj, includeYear = false, includeWeekday = false) {
+            const day = toBnNum(dateObj.getDate());
+            const month = BN_MONTHS[dateObj.getMonth()];
+            const year = toBnNum(dateObj.getFullYear());
+            const weekday = BN_DAYS[dateObj.getDay()];
+            let res = `${day} ${month}`;
+            if (includeYear) res += ` ${year}`;
+            if (includeWeekday) res += ` (${weekday})`;
+            return res;
+        }
+
+        function getStudyRuleHint(totalDays, part) {
+            if (part === 'Revision') return "পড়ার নিয়ম: পুরো পেপারের ফর্মুলা, গুরুত্বপূর্ণ CQ ও MCQ রিভিশন";
+            if (totalDays <= 2) return "পড়ার নিয়ম: বেসিক + প্রশ্ন অনুশীলন";
+            if (totalDays === 3) return "পড়ার নিয়ম: থিওরি + উদাহরণ + অনুশীলন";
+            if (totalDays <= 5) return "পড়ার নিয়ম: বিস্তারিত পড়া + CQ/MCQ + অনুশীলন";
+            if (totalDays === 7) return "পড়ার নিয়ম: বেসিক + বিস্তারিত পড়া + প্রশ্ন + পরীক্ষা";
+            return "পড়ার নিয়ম: Organic-এর বেসিক, বিক্রিয়া, রূপান্তর ও অনুশীলন";
+        }
+
+        function getSubjectBadgeColor(subject) {
+            if (subject.includes('Physics')) return 'bg-blue-100 dark:bg-blue-500/20 text-blue-800 dark:text-blue-300 border-blue-200 dark:border-blue-500/30';
+            if (subject.includes('Chemistry')) return 'bg-purple-100 dark:bg-purple-500/20 text-purple-800 dark:text-purple-300 border-purple-200 dark:border-purple-500/30';
+            if (subject.includes('Math')) return 'bg-rose-100 dark:bg-rose-500/20 text-rose-800 dark:text-rose-300 border-rose-200 dark:border-rose-500/30';
+            if (subject.includes('Biology')) return 'bg-emerald-100 dark:bg-emerald-500/20 text-emerald-800 dark:text-emerald-300 border-emerald-200 dark:border-emerald-500/30';
+            return 'bg-amber-100 dark:bg-amber-500/20 text-amber-800 dark:text-amber-300 border-amber-200 dark:border-amber-500/30';
+        }
+
+        // ==========================================
+        // 5. MAIN NAVIGATION SWITCHER
+        // ==========================================
+        function switchMainView(viewId) {
+            appState.activeView = viewId;
+            saveState();
+
+            document.querySelectorAll('.main-view-section').forEach(el => el.classList.add('hidden'));
+            const targetSection = document.getElementById(`view_${viewId}`);
+            if (targetSection) targetSection.classList.remove('hidden');
+
+            document.querySelectorAll('.main-nav-btn').forEach(btn => {
+                btn.classList.remove('bg-indigo-600', 'text-white', 'shadow-sm');
+                btn.classList.add('text-slate-600', 'dark:text-slate-300', 'hover:bg-slate-100', 'dark:hover:bg-slate-800');
+            });
+
+            const activeBtn = document.getElementById(`navBtn_${viewId}`);
+            if (activeBtn) {
+                activeBtn.classList.remove('text-slate-600', 'dark:text-slate-300', 'hover:bg-slate-100', 'dark:hover:bg-slate-800');
+                activeBtn.classList.add('bg-indigo-600', 'text-white', 'shadow-sm');
+            }
+        }
+
+        // ==========================================
+        // 6. CORE ACTIONS (TICK, MISS DAY, NOTES, EXTRA MISSIONS)
+        // ==========================================
+        function selectDay(dayIndex, switchToToday = false) {
+            if (dayIndex < 0 || dayIndex >= ALL_DAYS.length) return;
+            appState.selectedDayIndex = dayIndex;
+            saveState();
+            renderAll();
+            if (switchToToday) {
+                switchMainView('today');
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+        }
+
+        function navigateActiveDay(delta) {
+            const nextIdx = appState.selectedDayIndex + delta;
+            if (nextIdx >= 0 && nextIdx < ALL_DAYS.length) {
+                selectDay(nextIdx);
+            }
+        }
+
+        function toggleDayComplete(dayIndex) {
+            const isNowDone = !appState.completedDays[dayIndex];
+            appState.completedDays[dayIndex] = isNowDone;
+
+            if (isNowDone) {
+                appState.checklists[dayIndex] = [true, true, true, true, true];
+                maybeScheduleChapterRevision(dayIndex);
+                const nextUndone = ALL_DAYS.findIndex((d, idx) => idx > dayIndex && !appState.completedDays[idx]);
+                if (nextUndone !== -1 && dayIndex === appState.selectedDayIndex) {
+                    appState.selectedDayIndex = nextUndone;
+                }
+                showToast(`অভিনন্দন! Day ${toBnNum(dayIndex + 1)} সম্পন্ন সেভ হয়েছে।`);
+            } else {
+                appState.checklists[dayIndex] = [false, false, false, false, false];
+                showToast(`Day ${toBnNum(dayIndex + 1)} অসম্পূর্ণ করা হয়েছে।`);
+            }
+
+            saveState();
+            renderAll();
+        }
+
+        function toggleCurrentDayComplete() {
+            toggleDayComplete(appState.selectedDayIndex);
+        }
+
+        function toggleChecklistItem(itemIdx) {
+            const dayIdx = appState.selectedDayIndex;
+            if (!appState.checklists[dayIdx]) {
+                appState.checklists[dayIdx] = [false, false, false, false, false];
+            }
+            appState.checklists[dayIdx][itemIdx] = !appState.checklists[dayIdx][itemIdx];
+
+            const allDone = appState.checklists[dayIdx].every(Boolean);
+            appState.completedDays[dayIdx] = allDone;
+            if (allDone) {
+                maybeScheduleChapterRevision(dayIdx);
+                showToast(`সব ৫টি টাস্ক শেষ! Day ${toBnNum(dayIdx + 1)} সম্পন্ন হয়েছে।`);
+            }
+
+            saveState();
+            renderAll();
+        }
+
+        function saveDailyNote() {
+            const dayIdx = appState.selectedDayIndex;
+            const val = document.getElementById('dailyNoteInput').value;
+            appState.dailyNotes[dayIdx] = val;
+            saveState();
+
+            const indicator = document.getElementById('noteSavedIndicator');
+            indicator.classList.remove('opacity-0');
+            clearTimeout(window.noteSaveTimeout);
+            window.noteSaveTimeout = setTimeout(() => {
+                indicator.classList.add('opacity-0');
+            }, 1200);
+        }
+
+        function normalizeCustomMissions() {
+            if (!appState.customMissions || typeof appState.customMissions !== 'object' || Array.isArray(appState.customMissions)) {
+                appState.customMissions = {};
+                return;
+            }
+            Object.values(appState.customMissions).forEach(list => {
+                if (!Array.isArray(list)) return;
+                list.forEach(mission => {
+                    if (!mission || typeof mission !== 'object') return;
+                    const numericId = Number(mission.id);
+                    mission.id = Number.isFinite(numericId) ? numericId : Date.now() + Math.random();
+                    mission.text = String(mission.text ?? '');
+                    mission.done = Boolean(mission.done);
+                });
+            });
+        }
+
+        // Escape user-entered text before placing it inside generated HTML.
+        function escapeHtml(value) {
+            return String(value ?? '').replace(/[&<>"']/g, ch => ({
+                '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+            })[ch]);
+        }
+
+        // Extra Custom Missions
+        function addCustomMission(e) {
+            e.preventDefault();
+            const input = document.getElementById('customMissionInput');
+            const text = input.value.trim();
+            if (!text) return;
+            quickAddMission(text);
+            input.value = '';
+        }
+
+        function quickAddMission(text) {
+            const dayIdx = appState.selectedDayIndex;
+            if (!appState.customMissions[dayIdx]) {
+                appState.customMissions[dayIdx] = [];
+            }
+            appState.customMissions[dayIdx].push({
+                id: Date.now() + Math.random(),
+                text: text,
+                done: false
+            });
+            saveState();
+            renderCustomMissions();
+            renderRoutineList();
+            showToast(`"${text}" মিশন যোগ হয়েছে!`);
+        }
+
+        function toggleCustomMission(missionId) {
+            const dayIdx = appState.selectedDayIndex;
+            const list = appState.customMissions[dayIdx] || [];
+            const item = list.find(m => m.id === missionId);
+            if (item) {
+                item.done = !item.done;
+                saveState();
+                renderCustomMissions();
+            }
+        }
+
+        function deleteCustomMission(missionId) {
+            const dayIdx = appState.selectedDayIndex;
+            if (!appState.customMissions[dayIdx]) return;
+            appState.customMissions[dayIdx] = appState.customMissions[dayIdx].filter(m => m.id !== missionId);
+            saveState();
+            renderCustomMissions();
+            renderRoutineList();
+        }
+
+        // ==========================================
+        // 7. FOCUS TIMER ENGINE
+        // ==========================================
+        function updateTimerDisplay() {
+            const mins = Math.floor(timerSecondsLeft / 60);
+            const secs = timerSecondsLeft % 60;
+            document.getElementById('timerDisplay').textContent =
+                `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+            const progress = timerPresetSeconds > 0
+                ? Math.max(0, Math.min(100, ((timerPresetSeconds - timerSecondsLeft) / timerPresetSeconds) * 100))
+                : 0;
+            const bar = document.getElementById('timerProgressBar');
+            if (bar) bar.style.width = `${progress}%`;
+            const progressHost = bar?.parentElement;
+            if (progressHost) progressHost.setAttribute('aria-valuenow', String(Math.round(progress)));
+        }
+
+        function getLoggedStudySeconds(dayIndex) {
+            const legacySeconds = (Number(appState.studyMinutes?.[dayIndex]) || 0) * 60;
+            const trackedSeconds = Number(appState.studySeconds?.[dayIndex]) || 0;
+            return legacySeconds + trackedSeconds;
+        }
+
+        function recordTimerElapsed(seconds) {
+            if (!seconds || seconds <= 0 || timerSessionDayIndex === null) return;
+            const dayIdx = timerSessionDayIndex;
+            if (!appState.studySeconds) appState.studySeconds = {};
+            appState.studySeconds[dayIdx] = (Number(appState.studySeconds[dayIdx]) || 0) + seconds;
+            saveState();
+            renderHeaderStats();
+        }
+
+        function setTimerButtonState(mode) {
+            const btn = document.getElementById('timerStartBtn');
+            if (!btn) return;
+            if (mode === 'pause') {
+                btn.textContent = 'বিরতি (Pause)';
+                btn.classList.remove('bg-cyan-500', 'hover:bg-cyan-400');
+                btn.classList.add('bg-amber-400', 'hover:bg-amber-300');
+            } else {
+                btn.textContent = timerSecondsLeft < timerPresetSeconds ? 'চালু করো (Resume)' : 'শুরু করো (Start)';
+                btn.classList.remove('bg-amber-400', 'hover:bg-amber-300');
+                btn.classList.add('bg-cyan-500', 'hover:bg-cyan-400');
+            }
+        }
+
+        function finishTimer() {
+            if (timerInterval) clearInterval(timerInterval);
+            timerInterval = null;
+            timerRunning = false;
+            timerDeadline = null;
+            timerSecondsLeft = 0;
+            timerSessionDayIndex = null;
+            updateTimerDisplay();
+            setTimerButtonState('start');
+            document.getElementById('timerStartBtn').textContent = 'শুরু করো (Start)';
+            const status = document.getElementById('timerSessionStatus');
+            if (status) status.textContent = 'সেশন সম্পন্ন হয়েছে — ভালো কাজ!';
+            showToast('ফোকাস সেশন সম্পন্ন হয়েছে! পড়ার সময় সেভ করা হয়েছে।');
+        }
+
+        function tickTimer() {
+            if (!timerRunning || timerDeadline === null) return;
+            const now = Date.now();
+            const elapsedWholeSeconds = Math.floor((now - timerLastTickAt) / 1000);
+            if (elapsedWholeSeconds > 0) {
+                const validSeconds = Math.min(elapsedWholeSeconds, timerSecondsLeft);
+                recordTimerElapsed(validSeconds);
+                timerLastTickAt += elapsedWholeSeconds * 1000;
+            }
+            timerSecondsLeft = Math.max(0, Math.ceil((timerDeadline - now) / 1000));
+            updateTimerDisplay();
+            if (timerSecondsLeft <= 0) finishTimer();
+        }
+
+        function setTimerPreset(minutes) {
+            if (timerRunning) {
+                tickTimer();
+                if (timerRunning) {
+                    clearInterval(timerInterval);
+                    timerInterval = null;
+                    timerRunning = false;
+                    timerDeadline = null;
+                }
+            }
+            timerPresetSeconds = Math.max(1, Number(minutes) || 25) * 60;
+            timerSecondsLeft = timerPresetSeconds;
+            timerSessionDayIndex = null;
+            updateTimerDisplay();
+            setTimerButtonState('start');
+            const status = document.getElementById('timerSessionStatus');
+            if (status) status.textContent = `${toBnNum(minutes)} মিনিটের নতুন সেশন প্রস্তুত`;
+        }
+
+        function toggleTimer() {
+            if (timerRunning) {
+                tickTimer();
+                if (!timerRunning) return; // The timer may have completed during this tick.
+                clearInterval(timerInterval);
+                timerInterval = null;
+                timerRunning = false;
+                timerDeadline = null;
+                setTimerButtonState('start');
+                const status = document.getElementById('timerSessionStatus');
+                if (status) status.textContent = 'সেশন pause করা হয়েছে — Resume চাপলে আবার চলবে';
+            } else {
+                if (timerSecondsLeft <= 0) timerSecondsLeft = timerPresetSeconds;
+                if (timerSessionDayIndex === null) timerSessionDayIndex = appState.selectedDayIndex;
+                timerRunning = true;
+                timerDeadline = Date.now() + timerSecondsLeft * 1000;
+                timerLastTickAt = Date.now();
+                timerInterval = setInterval(tickTimer, 500);
+                setTimerButtonState('pause');
+                const active = ALL_DAYS[timerSessionDayIndex];
+                const status = document.getElementById('timerSessionStatus');
+                if (status) status.textContent = `সময় এই দিনের জন্য লগ হচ্ছে: Day ${toBnNum(timerSessionDayIndex + 1)} — ${active.chapterTitle}`;
+            }
+        }
+
+        function resetTimer() {
+            if (timerRunning) {
+                tickTimer();
+                if (timerRunning) {
+                    clearInterval(timerInterval);
+                    timerInterval = null;
+                    timerRunning = false;
+                    timerDeadline = null;
+                }
+            }
+            timerPresetSeconds = 25 * 60;
+            timerSecondsLeft = timerPresetSeconds;
+            timerSessionDayIndex = null;
+            updateTimerDisplay();
+            setTimerButtonState('start');
+            const status = document.getElementById('timerSessionStatus');
+            if (status) status.textContent = 'নতুন ২৫ মিনিটের সেশন প্রস্তুত';
+        }
+
+        // ==========================================
+        // 8. MISSED DAY SHIFT ENGINE & RESET
+        // ==========================================
+        let pendingModalAction = null;
+
+        function openMissDayModal() {
+            const activeDay = ALL_DAYS[appState.selectedDayIndex];
+            const currentDateStr = formatBnDate(getShiftedDate(activeDay.dayIndex));
+            const nextDateStr = formatBnDate(getShiftedDate(activeDay.dayIndex + 1));
+
+            document.getElementById('modalTitle').textContent = 'আজকে পড়া মিস গেছে?';
+            document.getElementById('modalDesc').innerHTML = `
+                তুমি যদি <strong>${currentDateStr}</strong>-এর পড়া (<strong>${activeDay.chapterTitle}</strong>) মিস করে থাকো, তাহলে নিশ্চিত করলে পুরো ১৫৪ দিনের রুটিন <strong>১ দিন পিছিয়ে</strong> যাবে।<br><br>
+                ফলে এই অধ্যায়টি আবার <strong>কালকে (${nextDateStr})</strong> থেকে শুরু হবে এবং পুরো রুটিন নতুন তারিখ অনুযায়ী রিরাইট হয়ে যাবে।
+            `;
+            pendingModalAction = 'SHIFT_DAY';
+            showModal();
+        }
+
+        function openResetModal() {
+            document.getElementById('modalTitle').textContent = 'সম্পূর্ণ রুটিন রিসেট করবে?';
+            document.getElementById('modalDesc').textContent = 'এতে রুটিনের টিক, নোট, Extra Mission, ফোকাস টাইম, Revision, পরীক্ষার নম্বর ও Weak Topic মুছে যাবে। আগে Backup নিয়ে নিও।';
+            pendingModalAction = 'RESET_ALL';
+            showModal();
+        }
+
+        function showModal() {
+            const modal = document.getElementById('confirmModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function hideModal() {
+            const modal = document.getElementById('confirmModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            pendingModalAction = null;
+        }
+
+        document.getElementById('modalCancelBtn').addEventListener('click', hideModal);
+        document.getElementById('modalConfirmBtn').addEventListener('click', () => {
+            if (pendingModalAction === 'SHIFT_DAY') {
+                appState.shiftDays += 1;
+                saveState();
+                renderAll();
+                showToast(`রুটিন ১ দিন পিছিয়ে কালকে থেকে নতুন করে সেট করা হয়েছে!`);
+            } else if (pendingModalAction === 'RESET_ALL') {
+                appState = {
+                    shiftDays: 0,
+                    completedDays: {},
+                    checklists: {},
+                    customMissions: {},
+                    dailyNotes: {},
+                    studyMinutes: {},
+                    studySeconds: {},
+                    startDate: localDateKey(),
+                    lastOpenedDate: localDateKey(),
+                    selectedDayIndex: 0,
+                    activeView: 'today',
+                    activeFilter: 'ALL',
+                    searchQuery: '',
+                    darkMode: appState.darkMode,
+                    weeklyTargetHours: 14,
+                    revisionTasks: [],
+                    examResults: [],
+                    weakTopics: []
+                };
+                saveState();
+                renderAll();
+                showToast('সম্পূর্ণ রুটিন রিসেট করা হয়েছে।');
+            }
+            hideModal();
+        });
+
+        function undoShiftDay() {
+            if (appState.shiftDays > 0) {
+                appState.shiftDays -= 1;
+                saveState();
+                renderAll();
+                showToast('রুটিন শিফট ১ দিন কমানো হয়েছে।');
+            }
+        }
+
+        // ==========================================
+        // 9. SEARCH & DIRECT JUMP
+        // ==========================================
+        function setFilter(filterId) {
+            appState.activeFilter = filterId;
+            saveState();
+            renderTabs();
+            renderRoutineList();
+        }
+
+        function handleSearchRoutine(query) {
+            appState.searchQuery = query.trim().toLowerCase();
+            renderRoutineList();
+        }
+
+        function populateChapterJumpDropdown() {
+            const select = document.getElementById('chapterJumpSelect');
+            if (!select) return;
+            const optionsHtml = MASTER_CHAPTERS.map(chap => {
+                const prefix = chap.part !== 'Revision' ? `#${toBnNum(chap.num)} ` : '';
+                return `<option value="${chap.id}">${prefix}${chap.title} (${chap.subject})</option>`;
+            }).join('');
+            select.innerHTML = `<option value="">সরাসরি অধ্যায় সিলেক্ট করুন (১–৪৬ + Revision)...</option>` + optionsHtml;
+        }
+
+        function jumpToChapter(chapterId) {
+            if (!chapterId) return;
+            const firstDayOfChap = ALL_DAYS.find(d => d.chapterId === chapterId);
+            if (firstDayOfChap) {
+                appState.selectedDayIndex = firstDayOfChap.dayIndex;
+                appState.activeFilter = 'ALL';
+                appState.searchQuery = '';
+                document.getElementById('routineSearchInput').value = '';
+                saveState();
+                renderAll();
+                switchMainView('today');
+                showToast(`"${firstDayOfChap.chapterTitle}" সিলেক্ট করা হয়েছে (Day ${toBnNum(firstDayOfChap.dayNumber)})`);
+            }
+        }
+
+        function jumpToSpecificDayNumber() {
+            const input = document.getElementById('dayJumpInput');
+            const dayNum = parseInt(input.value, 10);
+            if (isNaN(dayNum) || dayNum < 1 || dayNum > ALL_DAYS.length) {
+                showToast('১ থেকে ১৫৪-এর মধ্যে সঠিক দিন লিখুন!');
+                return;
+            }
+            appState.selectedDayIndex = dayNum - 1;
+            saveState();
+            renderAll();
+            input.value = '';
+            switchMainView('today');
+            showToast(`Day ${toBnNum(dayNum)}-এ চলে এসেছেন!`);
+        }
+
+
+        // ==========================================
+        // 11. STUDY LAB ENGINE
+        // ==========================================
+        function safeLabArrays() {
+            if (!Array.isArray(appState.revisionTasks)) appState.revisionTasks = [];
+            if (!Array.isArray(appState.examResults)) appState.examResults = [];
+            if (!Array.isArray(appState.weakTopics)) appState.weakTopics = [];
+        }
+
+        function isoDatePlusDays(dateKey, days) {
+            const [y, m, d] = String(dateKey).split('-').map(Number);
+            const date = new Date(y, m - 1, d);
+            date.setDate(date.getDate() + days);
+            return localDateKey(date);
+        }
+
+        function readableDate(dateKey) {
+            if (!/^\d{4}-\d{2}-\d{2}$/.test(String(dateKey))) return String(dateKey || '');
+            const [y, m, d] = dateKey.split('-').map(Number);
+            return formatBnDate(new Date(y, m - 1, d), true);
+        }
+
+        function addRevisionSeries(chapterId, title, subject, sourceDayIndex, baseDate = localDateKey(), isManual = false) {
+            safeLabArrays();
+            const alreadyExists = appState.revisionTasks.some(task => task.chapterId === chapterId && !task.cancelled);
+            if (alreadyExists) {
+                showToast('এই অধ্যায়ের Revision Schedule আগে থেকেই আছে।');
+                return false;
+            }
+            [1, 3, 7, 15, 30].forEach(interval => {
+                appState.revisionTasks.push({
+                    id: `${Date.now()}_${Math.random().toString(36).slice(2, 8)}_${interval}`,
+                    chapterId, title, subject, sourceDayIndex,
+                    interval, dueDate: isoDatePlusDays(baseDate, interval),
+                    done: false, createdAt: localDateKey(), manual: isManual
+                });
+            });
+            saveState();
+            return true;
+        }
+
+        function maybeScheduleChapterRevision(dayIndex) {
+            const day = ALL_DAYS[dayIndex];
+            if (!day) return;
+            const chapterDays = ALL_DAYS.filter(item => item.chapterId === day.chapterId);
+            const chapterComplete = chapterDays.length > 0 && chapterDays.every(item => !!appState.completedDays[item.dayIndex]);
+            if (chapterComplete) {
+                const created = addRevisionSeries(day.chapterId, day.chapterTitle, day.subject, dayIndex, localDateKey(), false);
+                if (created) showToast(`${day.chapterTitle} অধ্যায়ের জন্য ১-৩-৭-১৫-৩০ দিনের Revision তৈরি হয়েছে।`);
+            }
+        }
+
+        function addRevisionPlanForSelected() {
+            const day = ALL_DAYS[appState.selectedDayIndex];
+            if (!day) return;
+            const created = addRevisionSeries(day.chapterId, day.chapterTitle, day.subject, day.dayIndex, localDateKey(), true);
+            if (created) {
+                renderStudyLab();
+                showToast('বর্তমান অধ্যায়ের Revision Schedule যোগ হয়েছে।');
+            }
+        }
+
+        function completeRevision(taskId) {
+            safeLabArrays();
+            const task = appState.revisionTasks.find(item => String(item.id) === String(taskId));
+            if (!task || task.done) return;
+            task.done = true;
+            task.completedAt = localDateKey();
+            saveState();
+            renderStudyLab();
+            showToast('Revision complete হিসেবে সেভ হয়েছে।');
+        }
+
+        function deleteRevision(taskId) {
+            safeLabArrays();
+            appState.revisionTasks = appState.revisionTasks.filter(item => String(item.id) !== String(taskId));
+            saveState();
+            renderStudyLab();
+            showToast('Revision task মুছে ফেলা হয়েছে।');
+        }
+
+        function saveWeeklyTarget() {
+            const input = document.getElementById('weeklyTargetInput');
+            const value = Math.min(80, Math.max(1, Math.round(Number(input.value) || 14)));
+            appState.weeklyTargetHours = value;
+            input.value = value;
+            saveState();
+            renderStudyLab();
+            showToast(`সাপ্তাহিক লক্ষ্য ${toBnNum(value)} ঘণ্টা সেভ হয়েছে।`);
+        }
+
+        function getWeekStudyStats() {
+            const now = new Date();
+            const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+            const monday = new Date(today);
+            monday.setDate(today.getDate() - ((today.getDay() + 6) % 7));
+            const mondayKey = localDateKey(monday);
+            const sunday = new Date(monday);
+            sunday.setDate(monday.getDate() + 6);
+            const sundayKey = localDateKey(sunday);
+            let seconds = 0;
+            ALL_DAYS.forEach(day => {
+                const key = localDateKey(getShiftedDate(day.dayIndex));
+                if (key >= mondayKey && key <= sundayKey) seconds += getLoggedStudySeconds(day.dayIndex);
+            });
+            return { seconds, mondayKey, sundayKey };
+        }
+
+        function getCompletionStreak() {
+            const now = new Date();
+            const todayMidnight = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+            const start = getRoutineStartDate();
+            let todayIndex = Math.floor((todayMidnight.getTime() - start.getTime()) / 86400000) - (Number(appState.shiftDays) || 0);
+            if (todayIndex < 0) return 0;
+            todayIndex = Math.min(ALL_DAYS.length - 1, todayIndex);
+            let cursor = appState.completedDays[todayIndex] ? todayIndex : todayIndex - 1;
+            let streak = 0;
+            while (cursor >= 0 && appState.completedDays[cursor]) { streak++; cursor--; }
+            return streak;
+        }
+
+        function addManualStudyTime() {
+            const input = document.getElementById('manualStudyMinutes');
+            const minutes = Math.floor(Number(input.value));
+            if (!Number.isFinite(minutes) || minutes < 1 || minutes > 600) {
+                showToast('১ থেকে ৬০০ মিনিটের মধ্যে সময় দাও।');
+                return;
+            }
+            appState.studySeconds = appState.studySeconds || {};
+            appState.studySeconds[appState.selectedDayIndex] = (Number(appState.studySeconds[appState.selectedDayIndex]) || 0) + minutes * 60;
+            input.value = '';
+            saveState();
+            renderHeaderStats();
+            renderStudyLab();
+            showToast(`${toBnNum(minutes)} মিনিটের Study Log যোগ হয়েছে।`);
+        }
+
+        async function copyWeeklyReport() {
+            const stats = getWeekStudyStats();
+            const target = Math.max(1, Number(appState.weeklyTargetHours) || 14);
+            const done = (stats.seconds / 3600).toFixed(1);
+            const percent = Math.min(100, Math.round((stats.seconds / (target * 3600)) * 100));
+            const text = `HSC 2027 Weekly Study Report\nWeek: ${stats.mondayKey} to ${stats.sundayKey}\nStudy time: ${done} hours\nTarget: ${target} hours\nProgress: ${percent}%\nCompleted routine days: ${Object.values(appState.completedDays).filter(Boolean).length}/${ALL_DAYS.length}\nStreak: ${getCompletionStreak()} days`;
+            try {
+                if (navigator.clipboard && window.isSecureContext) await navigator.clipboard.writeText(text);
+                else {
+                    const area = document.createElement('textarea'); area.value = text; document.body.appendChild(area); area.select(); document.execCommand('copy'); area.remove();
+                }
+                showToast('সাপ্তাহিক রিপোর্ট কপি হয়েছে।');
+            } catch (error) { showToast('কপি করা যায়নি; browser permission চেক করো।'); }
+        }
+
+        function addExamResult(event) {
+            event.preventDefault();
+            safeLabArrays();
+            const name = document.getElementById('examNameInput').value.trim();
+            const subject = document.getElementById('examSubjectInput').value;
+            const date = document.getElementById('examDateInput').value || localDateKey();
+            const obtained = Number(document.getElementById('examObtainedInput').value);
+            const total = Number(document.getElementById('examTotalInput').value);
+            if (!name || !Number.isFinite(obtained) || !Number.isFinite(total) || total <= 0 || obtained < 0 || obtained > total) {
+                showToast('নম্বর যাচাই করো: প্রাপ্ত নম্বর মোট নম্বরের চেয়ে বেশি হতে পারবে না।');
+                return;
+            }
+            appState.examResults.unshift({ id: `${Date.now()}_${Math.random().toString(36).slice(2, 7)}`, name, subject, date, obtained, total, percent: (obtained / total) * 100 });
+            saveState();
+            document.getElementById('examNameInput').value = '';
+            document.getElementById('examObtainedInput').value = '';
+            document.getElementById('examTotalInput').value = '';
+            renderStudyLab();
+            showToast('পরীক্ষার ফলাফল সেভ হয়েছে।');
+        }
+
+        function deleteExamResult(resultId) {
+            safeLabArrays();
+            appState.examResults = appState.examResults.filter(item => String(item.id) !== String(resultId));
+            saveState();
+            renderStudyLab();
+            showToast('পরীক্ষার ফলাফল মুছে ফেলা হয়েছে।');
+        }
+
+        function exportExamCSV() {
+            safeLabArrays();
+            if (!appState.examResults.length) { showToast('Export করার মতো কোনো ফলাফল নেই।'); return; }
+            const rows = [['Date', 'Test', 'Subject', 'Obtained', 'Total', 'Percentage'], ...appState.examResults.map(item => [item.date, item.name, item.subject, item.obtained, item.total, Number(item.percent || (item.obtained / item.total * 100)).toFixed(1)])];
+            const csv = '\uFEFF' + rows.map(row => row.map(value => `"${String(value ?? '').replace(/"/g, '""')}"`).join(',')).join('\r\n');
+            downloadBlob(new Blob([csv], { type: 'text/csv;charset=utf-8' }), `HSC-2027-Exam-Results-${localDateKey()}.csv`);
+            showToast('Marks CSV তৈরি হয়েছে।');
+        }
+
+        function addWeakTopic(event) {
+            event.preventDefault();
+            safeLabArrays();
+            const subject = document.getElementById('weakSubjectInput').value;
+            const topic = document.getElementById('weakTopicInput').value.trim();
+            const problem = document.getElementById('weakProblemInput').value.trim();
+            if (!topic) return;
+            appState.weakTopics.unshift({ id: `${Date.now()}_${Math.random().toString(36).slice(2, 7)}`, subject, topic, problem, done: false, createdAt: localDateKey() });
+            saveState();
+            document.getElementById('weakTopicInput').value = '';
+            document.getElementById('weakProblemInput').value = '';
+            renderStudyLab();
+            showToast('Weak Topic Notebook-এ সেভ হয়েছে।');
+        }
+
+        function toggleWeakTopic(topicId) {
+            safeLabArrays();
+            const item = appState.weakTopics.find(topic => String(topic.id) === String(topicId));
+            if (!item) return;
+            item.done = !item.done;
+            item.updatedAt = localDateKey();
+            saveState();
+            renderStudyLab();
+        }
+
+        function deleteWeakTopic(topicId) {
+            safeLabArrays();
+            appState.weakTopics = appState.weakTopics.filter(topic => String(topic.id) !== String(topicId));
+            saveState();
+            renderStudyLab();
+            showToast('টপিক মুছে ফেলা হয়েছে।');
+        }
+
+        function renderStudyLab() {
+            safeLabArrays();
+            const todayKey = localDateKey();
+            const due = appState.revisionTasks.filter(task => !task.done && !task.cancelled && task.dueDate <= todayKey).sort((a, b) => a.dueDate.localeCompare(b.dueDate));
+            const upcoming = appState.revisionTasks.filter(task => !task.done && !task.cancelled && task.dueDate > todayKey).sort((a, b) => a.dueDate.localeCompare(b.dueDate));
+            const unresolved = appState.weakTopics.filter(topic => !topic.done).length;
+            document.getElementById('labDueCount').textContent = toBnNum(due.length);
+            document.getElementById('labWeakCount').textContent = toBnNum(unresolved);
+            document.getElementById('labTestCount').textContent = toBnNum(appState.examResults.length);
+
+            const targetInput = document.getElementById('weeklyTargetInput');
+            if (targetInput && document.activeElement !== targetInput) targetInput.value = Math.max(1, Number(appState.weeklyTargetHours) || 14);
+            const week = getWeekStudyStats();
+            const targetHours = Math.max(1, Number(appState.weeklyTargetHours) || 14);
+            const hours = Math.floor(week.seconds / 3600);
+            const minutes = Math.floor((week.seconds % 3600) / 60);
+            const pct = Math.min(100, Math.round((week.seconds / (targetHours * 3600)) * 100));
+            document.getElementById('weeklyStudyValue').textContent = `${toBnNum(hours)}h ${toBnNum(minutes)}m`;
+            document.getElementById('weeklyStudyPercent').textContent = `${toBnNum(pct)}%`;
+            document.getElementById('weeklyStudyBar').style.width = `${pct}%`;
+            document.getElementById('weeklyGoalHint').textContent = pct >= 100 ? 'এই সপ্তাহের লক্ষ্য পূরণ হয়েছে—চালিয়ে যাও।' : `আর ${toBnNum(Math.max(0, Math.ceil(targetHours - week.seconds / 3600)))} ঘণ্টা পড়লে লক্ষ্য পূরণ হবে।`;
+            document.getElementById('studyStreakText').textContent = `🔥 ${toBnNum(getCompletionStreak())} দিনের streak`;
+
+            const revisionHost = document.getElementById('revisionQueue');
+            const visibleTasks = [...due, ...upcoming].slice(0, 30);
+            if (!visibleTasks.length) {
+                revisionHost.innerHTML = `<div class="rounded-2xl border border-dashed border-slate-200 dark:border-slate-700 p-5 text-center text-sm text-slate-500 dark:text-slate-400">এখনো কোনো Revision due নেই। উপরের বোতাম দিয়ে বর্তমান অধ্যায়ের Revision plan যোগ করো। কোনো অধ্যায়ের সব দিনের কাজ শেষ করলেও স্বয়ংক্রিয়ভাবে Revision plan তৈরি হবে।</div>`;
+            } else {
+                revisionHost.innerHTML = visibleTasks.map(task => {
+                    const overdue = task.dueDate < todayKey;
+                    const dueToday = task.dueDate === todayKey;
+                    const status = overdue ? `বাকি ${toBnNum(Math.floor((new Date(todayKey) - new Date(task.dueDate)) / 86400000))} দিন` : dueToday ? 'আজ Revision' : 'পরের Revision';
+                    return `<div class="flex items-center gap-3 p-3 rounded-2xl border ${overdue ? 'border-rose-200 bg-rose-50/70 dark:border-rose-500/30 dark:bg-rose-500/10' : 'border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/50'}">
+                        <button onclick="completeRevision('${String(task.id).replace(/[^a-zA-Z0-9_-]/g, '')}')" class="w-7 h-7 shrink-0 rounded-lg border-2 ${overdue || dueToday ? 'border-indigo-500 text-indigo-600 dark:text-indigo-300' : 'border-slate-300 dark:border-slate-600 text-slate-400'} flex items-center justify-center" title="Revision সম্পন্ন">✓</button>
+                        <div class="min-w-0 flex-1"><p class="text-sm font-bold text-slate-800 dark:text-slate-100">${escapeHtml(task.title)}</p><p class="text-[11px] text-slate-500 dark:text-slate-400">${escapeHtml(task.subject)} • ${toBnNum(task.interval)} দিনের Revision • ${readableDate(task.dueDate)}</p></div>
+                        <span class="text-[10px] font-bold whitespace-nowrap ${overdue ? 'text-rose-600 dark:text-rose-300' : dueToday ? 'text-indigo-600 dark:text-indigo-300' : 'text-slate-500 dark:text-slate-400'}">${status}</span>
+                        <button onclick="deleteRevision('${String(task.id).replace(/[^a-zA-Z0-9_-]/g, '')}')" class="text-slate-400 hover:text-rose-500 text-lg px-1" title="মুছে ফেলুন">×</button>
+                    </div>`;
+                }).join('');
+            }
+            const completed = appState.revisionTasks.filter(task => task.done).sort((a, b) => String(b.completedAt || '').localeCompare(String(a.completedAt || ''))).slice(0, 5);
+            document.getElementById('revisionCompletedList').innerHTML = completed.length ? `<p class="text-[11px] font-bold text-emerald-600 dark:text-emerald-300 mb-2">সাম্প্রতিক সম্পন্ন Revision</p>` + completed.map(task => `<div class="flex items-center justify-between py-1.5 text-xs text-slate-500 dark:text-slate-400"><span>✓ ${escapeHtml(task.title)} — ${toBnNum(task.interval)} দিন</span><span>${readableDate(task.completedAt || '')}</span></div>`).join('') : '';
+
+            const results = appState.examResults.slice(0, 12);
+            const avg = appState.examResults.length ? appState.examResults.reduce((sum, item) => sum + Number(item.percent || (Number(item.obtained) / Math.max(1, Number(item.total))) * 100), 0) / appState.examResults.length : 0;
+            const subjectScoreMap = {};
+            appState.examResults.forEach(item => {
+                const key = String(item.subject || 'Other');
+                if (!subjectScoreMap[key]) subjectScoreMap[key] = { total: 0, count: 0 };
+                subjectScoreMap[key].total += Number(item.percent || (Number(item.obtained) / Math.max(1, Number(item.total))) * 100);
+                subjectScoreMap[key].count += 1;
+            });
+            const subjectScoreHtml = Object.entries(subjectScoreMap).map(([subject, value]) => {
+                const score = value.total / value.count;
+                return `<div class="mt-2"><div class="flex justify-between text-[11px] mb-1"><span class="text-slate-600 dark:text-slate-300">${escapeHtml(subject)}</span><strong class="text-slate-700 dark:text-slate-200">${toBnNum(score.toFixed(1))}%</strong></div><div class="h-1.5 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden"><div class="h-full rounded-full bg-cyan-500" style="width:${Math.max(0, Math.min(100, score))}%"></div></div></div>`;
+            }).join('');
+            document.getElementById('examSummary').innerHTML = appState.examResults.length ? `<div class="rounded-2xl bg-indigo-50 dark:bg-indigo-500/10 border border-indigo-100 dark:border-indigo-500/20 p-3"><div class="flex items-center justify-between"><span class="text-xs text-indigo-800 dark:text-indigo-200">সব পরীক্ষার গড়</span><strong class="text-xl text-indigo-700 dark:text-indigo-200">${toBnNum(avg.toFixed(1))}%</strong></div>${subjectScoreHtml ? `<div class="mt-3 pt-2 border-t border-indigo-100 dark:border-indigo-500/20"><p class="text-[10px] text-indigo-700 dark:text-indigo-200 font-bold">বিষয়ভিত্তিক গড়</p>${subjectScoreHtml}</div>` : ''}</div>` : `<p class="text-xs text-slate-400">এখনো কোনো পরীক্ষার ফলাফল যোগ করা হয়নি।</p>`;
+            document.getElementById('examResultsList').innerHTML = results.length ? results.map(item => {
+                const scorePct = Number(item.percent || (Number(item.obtained) / Math.max(1, Number(item.total))) * 100);
+                return `<div class="rounded-2xl border border-slate-200 dark:border-slate-700 p-3"><div class="flex items-start justify-between gap-2"><div class="min-w-0"><p class="text-sm font-bold text-slate-800 dark:text-slate-100">${escapeHtml(item.name)}</p><p class="text-[11px] text-slate-500 dark:text-slate-400">${escapeHtml(item.subject)} • ${readableDate(item.date)}</p></div><button onclick="deleteExamResult('${String(item.id).replace(/[^a-zA-Z0-9_-]/g, '')}')" class="text-slate-400 hover:text-rose-500 px-1" title="মুছে ফেলুন">×</button></div><div class="flex items-center justify-between mt-2 text-xs"><span class="font-bold text-slate-700 dark:text-slate-200">${toBnNum(item.obtained)} / ${toBnNum(item.total)}</span><strong class="text-indigo-600 dark:text-indigo-300">${toBnNum(scorePct.toFixed(1))}%</strong></div><div class="h-1.5 rounded-full bg-slate-100 dark:bg-slate-800 mt-1.5 overflow-hidden"><div class="h-full bg-indigo-500 rounded-full" style="width:${Math.max(0, Math.min(100, scorePct))}%"></div></div></div>`;
+            }).join('') : '';
+
+            const topics = appState.weakTopics.slice(0, 30);
+            document.getElementById('weakTopicsList').innerHTML = topics.length ? topics.map(topic => `<div class="rounded-2xl border ${topic.done ? 'border-emerald-200 dark:border-emerald-500/30 bg-emerald-50/40 dark:bg-emerald-500/5' : 'border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/40'} p-3"><div class="flex items-start gap-2"><button onclick="toggleWeakTopic('${String(topic.id).replace(/[^a-zA-Z0-9_-]/g, '')}')" class="w-6 h-6 rounded-lg border-2 shrink-0 flex items-center justify-center ${topic.done ? 'bg-emerald-500 border-emerald-500 text-white' : 'border-slate-300 dark:border-slate-600 text-transparent'}">✓</button><div class="flex-1 min-w-0"><div class="flex flex-wrap items-center gap-2"><span class="text-sm font-bold ${topic.done ? 'line-through text-slate-400' : 'text-slate-800 dark:text-slate-100'}">${escapeHtml(topic.topic)}</span><span class="text-[10px] rounded-md px-2 py-0.5 bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-300">${escapeHtml(topic.subject)}</span></div>${topic.problem ? `<p class="text-xs text-slate-500 dark:text-slate-400 mt-1">${escapeHtml(topic.problem)}</p>` : ''}<p class="text-[10px] text-slate-400 mt-1">${readableDate(topic.createdAt || '')} • ${topic.done ? 'সমাধান হয়েছে' : 'এখনো অনুশীলন বাকি'}</p></div><button onclick="deleteWeakTopic('${String(topic.id).replace(/[^a-zA-Z0-9_-]/g, '')}')" class="text-slate-400 hover:text-rose-500 px-1">×</button></div></div>`).join('') : `<div class="rounded-2xl border border-dashed border-slate-200 dark:border-slate-700 p-5 text-center text-sm text-slate-500 dark:text-slate-400">দুর্বল টপিক নেই। কোনো প্রশ্নে আটকে গেলে এখানে লিখে রাখো।</div>`;
+        }
+
+        // ==========================================
+        // 10. RENDER FUNCTIONS
+        // ==========================================
+        function renderHeaderStats() {
+            const totalDays = ALL_DAYS.length;
+            const doneCount = Object.values(appState.completedDays).filter(Boolean).length;
+            document.getElementById('overallProgressText').textContent = `${toBnNum(doneCount)} / ${toBnNum(totalDays)} দিন`;
+
+            const finalDateObj = getShiftedDate(totalDays - 1);
+            document.getElementById('finalTargetDate').textContent = formatBnDate(finalDateObj, true);
+
+            const allStudyDays = new Set([
+                ...Object.keys(appState.studyMinutes || {}),
+                ...Object.keys(appState.studySeconds || {})
+            ]);
+            const totalSeconds = [...allStudyDays].reduce((acc, key) => acc + getLoggedStudySeconds(key), 0);
+            const totalMins = Math.floor(totalSeconds / 60);
+            const hrs = Math.floor(totalMins / 60);
+            const mins = totalMins % 60;
+            document.getElementById('totalStudyTimeHeader').textContent = `${hrs}h ${mins}m`;
+
+            const todayMins = Math.floor(getLoggedStudySeconds(appState.selectedDayIndex) / 60);
+            document.getElementById('todayFocusLoggedText').textContent = `এই দিনের মোট পড়া হয়েছে: ${toBnNum(todayMins)} মিনিট`;
+            const storageStatus = document.getElementById('storageStatus');
+            if (storageStatus) {
+                storageStatus.textContent = storageAvailable ? '✓ এই ডিভাইসে অটো-সেভ চালু' : '⚠️ অটো-সেভে সমস্যা — Backup Download করো';
+                storageStatus.className = storageAvailable
+                    ? 'text-xs font-semibold text-emerald-600 dark:text-emerald-400'
+                    : 'text-xs font-semibold text-rose-600 dark:text-rose-400';
+            }
+
+            const shiftBadge = document.getElementById('shiftBadge');
+            const undoBtn = document.getElementById('undoShiftBtn');
+            document.getElementById('statShiftText').textContent = `বর্তমান রুটিন শিফট: ${toBnNum(appState.shiftDays)} দিন`;
+
+            if (appState.shiftDays > 0) {
+                shiftBadge.classList.remove('hidden');
+                shiftBadge.textContent = `+${toBnNum(appState.shiftDays)} দিন শিফট`;
+                undoBtn.classList.remove('hidden');
+            } else {
+                shiftBadge.classList.add('hidden');
+                undoBtn.classList.add('hidden');
+            }
+        }
+
+        function renderActiveCard() {
+            const dayObj = ALL_DAYS[appState.selectedDayIndex];
+            const dateObj = getShiftedDate(dayObj.dayIndex);
+            const isCompleted = !!appState.completedDays[dayObj.dayIndex];
+
+            document.getElementById('activeDayBadge').textContent = `Day ${toBnNum(dayObj.dayNumber)} of ${toBnNum(ALL_DAYS.length)}`;
+            document.getElementById('activeDateText').textContent = formatBnDate(dateObj, true, true);
+
+            const prefixNum = dayObj.part !== 'Revision' ? `#${toBnNum(dayObj.chapterNum)} • ` : '';
+            document.getElementById('activeSubjectBadge').textContent = `${prefixNum}${dayObj.subject}`;
+            document.getElementById('activeChapterDayProgress').textContent = `অধ্যায়ের ${toBnNum(dayObj.chapterDayNum)}ম দিন / ${toBnNum(dayObj.chapterTotalDays)} দিন`;
+            document.getElementById('activeChapterTitle').textContent = dayObj.chapterTitle;
+            document.getElementById('activeRuleHint').textContent = getStudyRuleHint(dayObj.chapterTotalDays, dayObj.part);
+            document.getElementById('timerActiveSubjectLabel').textContent = `চলমান অধ্যায়: ${dayObj.chapterTitle} (${dayObj.subject})`;
+
+            const doneBtn = document.getElementById('markDayDoneBtn');
+            const doneText = document.getElementById('markDayDoneText');
+            if (isCompleted) {
+                doneBtn.classList.remove('bg-emerald-600', 'hover:bg-emerald-700', 'text-white');
+                doneBtn.classList.add('bg-emerald-100', 'dark:bg-emerald-500/20', 'text-emerald-800', 'dark:text-emerald-300', 'border', 'border-emerald-300', 'dark:border-emerald-500/40');
+                doneText.textContent = 'সম্পন্ন হয়েছে (আনটিক করতে চাপো)';
+            } else {
+                doneBtn.classList.add('bg-emerald-600', 'hover:bg-emerald-700', 'text-white');
+                doneBtn.classList.remove('bg-emerald-100', 'dark:bg-emerald-500/20', 'text-emerald-800', 'dark:text-emerald-300', 'border', 'border-emerald-300', 'dark:border-emerald-500/40');
+                doneText.textContent = 'আজকের পড়া সম্পন্ন (টিক দাও)';
+            }
+
+            const checks = appState.checklists[dayObj.dayIndex] || [false, false, false, false, false];
+            const checkedCount = checks.filter(Boolean).length;
+            document.getElementById('checklistCounter').textContent = `${toBnNum(checkedCount)} / ৫`;
+
+            const container = document.getElementById('checklistContainer');
+            container.innerHTML = DAILY_CHECKLIST_ITEMS.map((label, idx) => {
+                const checked = checks[idx];
+                return `
+                    <label class="checkbox-wrapper flex items-center gap-3 p-3 rounded-xl border ${checked ? 'bg-emerald-50/70 dark:bg-emerald-500/10 border-emerald-200 dark:border-emerald-500/30' : 'bg-slate-50/70 dark:bg-slate-800/50 border-slate-200/70 dark:border-slate-700/70 hover:bg-slate-100/70 dark:hover:bg-slate-800'} cursor-pointer transition select-none">
+                        <input type="checkbox" class="hidden" ${checked ? 'checked' : ''} onchange="toggleChecklistItem(${idx})">
+                        <div class="w-5 h-5 rounded-md border-2 ${checked ? 'border-emerald-500 bg-emerald-500' : 'border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900'} flex items-center justify-center transition shrink-0">
+                            <svg class="w-3.5 h-3.5 text-white hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path></svg>
+                        </div>
+                        <span class="text-sm font-medium ${checked ? 'line-through text-slate-400 dark:text-slate-500' : 'text-slate-700 dark:text-slate-200'}">${label}</span>
+                    </label>
+                `;
+            }).join('');
+
+            document.getElementById('dailyNoteInput').value = appState.dailyNotes[dayObj.dayIndex] || '';
+        }
+
+        function renderCustomMissions() {
+            const dayIdx = appState.selectedDayIndex;
+            const dayObj = ALL_DAYS[dayIdx];
+            const dateStr = formatBnDate(getShiftedDate(dayIdx));
+            document.getElementById('extraViewDayLabel').textContent = `Day ${toBnNum(dayObj.dayNumber)} • ${dateStr}`;
+
+            const missions = appState.customMissions[dayIdx] || [];
+            document.getElementById('extraMissionCountBadge').textContent = `${toBnNum(missions.length)} টি`;
+            document.getElementById('navExtraBadge').textContent = toBnNum(missions.length);
+
+            const container = document.getElementById('customMissionsList');
+            if (missions.length === 0) {
+                container.innerHTML = `
+                    <div class="text-center py-8 px-4 rounded-2xl border border-dashed border-slate-200 dark:border-slate-800 text-sm text-slate-400">
+                        এই দিনে এখনো কোনো অতিরিক্ত মিশন যোগ করা হয়নি। উপরে বাংলা, English বা অন্য টার্গেট লিখে "+ যোগ করো" চাপুন।
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = missions.map(m => `
+                <div class="flex items-center justify-between gap-3 p-3.5 rounded-2xl border ${m.done ? 'bg-purple-50/60 dark:bg-purple-500/10 border-purple-200 dark:border-purple-500/30' : 'bg-slate-50 dark:bg-slate-800/60 border-slate-200 dark:border-slate-700'} transition">
+                    <label class="checkbox-wrapper flex items-center gap-3 cursor-pointer flex-1 select-none">
+                        <input type="checkbox" class="hidden" ${m.done ? 'checked' : ''} onchange="toggleCustomMission(${m.id})">
+                        <div class="w-5 h-5 rounded-md border-2 ${m.done ? 'border-emerald-500 bg-emerald-500' : 'border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900'} flex items-center justify-center transition shrink-0">
+                            <svg class="w-3.5 h-3.5 text-white hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path></svg>
+                        </div>
+                        <span class="text-sm font-medium ${m.done ? 'line-through text-slate-400' : 'text-slate-800 dark:text-slate-100'}">${escapeHtml(m.text)}</span>
+                    </label>
+                    <button onclick="deleteCustomMission(${m.id})" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-500/10 transition" title="মুছে ফেলুন">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
+                    </button>
+                </div>
+            `).join('');
+        }
+
+        function renderSubjectAnalytics() {
+            const groups = [
+                { id: 'Physics', label: 'Physics (1st & 2nd)', color: 'bg-blue-500' },
+                { id: 'Chemistry', label: 'Chemistry (1st & 2nd)', color: 'bg-purple-500' },
+                { id: 'Math', label: 'Mathematics (1st & 2nd)', color: 'bg-rose-500' },
+                { id: 'Biology', label: 'Biology (1st & 2nd)', color: 'bg-emerald-500' },
+                { id: 'Revision', label: 'Final Revision (8 Days)', color: 'bg-amber-500' }
+            ];
+
+            const html = groups.map(g => {
+                const groupDays = ALL_DAYS.filter(d => d.group === g.id);
+                const doneDays = groupDays.filter(d => appState.completedDays[d.dayIndex]).length;
+                const pct = groupDays.length > 0 ? Math.round((doneDays / groupDays.length) * 100) : 0;
+
+                return `
+                    <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700/70">
+                        <div class="flex items-center justify-between text-xs font-bold mb-1.5">
+                            <span class="text-slate-700 dark:text-slate-200">${g.label}</span>
+                            <span class="text-slate-500 dark:text-slate-400">${toBnNum(pct)}%</span>
+                        </div>
+                        <div class="w-full h-2 bg-slate-200 dark:bg-slate-700 rounded-full overflow-hidden mb-1.5">
+                            <div class="${g.color} h-full rounded-full transition-all duration-300" style="width: ${pct}%"></div>
+                        </div>
+                        <p class="text-[11px] text-slate-500 dark:text-slate-400">${toBnNum(doneDays)} / ${toBnNum(groupDays.length)} দিন সম্পন্ন</p>
+                    </div>
+                `;
+            }).join('');
+
+            document.getElementById('subjectAnalyticsGrid').innerHTML = html;
+        }
+
+        function renderTabs() {
+            const tabsContainer = document.getElementById('subjectTabs');
+            tabsContainer.innerHTML = SUBJECT_FILTERS.map(f => {
+                const isActive = appState.activeFilter === f.id;
+                return `
+                    <button onclick="setFilter('${f.id}')" class="px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition ${isActive ? 'bg-indigo-600 text-white shadow-sm' : 'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-800 hover:bg-slate-100 dark:hover:bg-slate-800'}">
+                        ${f.label}
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function renderRoutineList() {
+            const chaptersMap = [];
+            const seen = new Set();
+
+            ALL_DAYS.forEach(day => {
+                if (!seen.has(day.chapterId)) {
+                    seen.add(day.chapterId);
+                    chaptersMap.push({
+                        id: day.chapterId,
+                        chapterNum: day.chapterNum,
+                        part: day.part,
+                        subject: day.subject,
+                        title: day.chapterTitle,
+                        totalDays: day.chapterTotalDays,
+                        daysList: []
+                    });
+                }
+                chaptersMap[chaptersMap.length - 1].daysList.push(day);
+            });
+
+            const filteredChapters = chaptersMap.filter(c => {
+                const matchesTab = appState.activeFilter === 'ALL' || c.subject === appState.activeFilter || c.part === appState.activeFilter;
+                const matchesSearch = !appState.searchQuery ||
+                    c.title.toLowerCase().includes(appState.searchQuery) ||
+                    c.subject.toLowerCase().includes(appState.searchQuery) ||
+                    String(c.chapterNum).includes(appState.searchQuery);
+                return matchesTab && matchesSearch;
+            });
+
+            if (filteredChapters.length === 0) {
+                document.getElementById('routineListContainer').innerHTML = `
+                    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-8 text-center text-sm text-slate-500 dark:text-slate-400">
+                        কোনো অধ্যায় খুঁজে পাওয়া যায়নি। অন্য নাম দিয়ে সার্চ করুন বা ফিল্টার পরিবর্তন করুন।
+                    </div>
+                `;
+                return;
+            }
+
+            const html = filteredChapters.map(chap => {
+                const startDate = formatBnDate(getShiftedDate(chap.daysList[0].dayIndex));
+                const endDate = formatBnDate(getShiftedDate(chap.daysList[chap.daysList.length - 1].dayIndex));
+                const dateRangeText = chap.totalDays === 1 ? startDate : `${startDate} – ${endDate}`;
+                const completedInChap = chap.daysList.filter(d => appState.completedDays[d.dayIndex]).length;
+                const isChapDone = completedInChap === chap.totalDays;
+                const badgeStyle = getSubjectBadgeColor(chap.subject);
+                const chapPrefix = chap.part !== 'Revision' ? `<span class="text-slate-400 dark:text-slate-500 font-mono text-xs mr-1">#${toBnNum(chap.chapterNum)}</span>` : '';
+
+                const dayPillsHtml = chap.daysList.map(d => {
+                    const isDone = !!appState.completedDays[d.dayIndex];
+                    const isSelected = d.dayIndex === appState.selectedDayIndex;
+                    const dateStr = formatBnDate(getShiftedDate(d.dayIndex));
+                    const hasExtra = (appState.customMissions[d.dayIndex] || []).length > 0;
+
+                    return `
+                        <div onclick="selectDay(${d.dayIndex}, true)" class="flex items-center justify-between p-3 rounded-xl border cursor-pointer transition ${isSelected ? 'ring-2 ring-indigo-500 border-indigo-400 bg-indigo-50/40 dark:bg-indigo-500/15' : isDone ? 'bg-emerald-50/60 dark:bg-emerald-500/10 border-emerald-200 dark:border-emerald-500/30' : 'bg-slate-50/70 dark:bg-slate-800/50 border-slate-200/70 dark:border-slate-700/70 hover:bg-slate-100 dark:hover:bg-slate-800'}">
+                            <div class="flex items-center gap-2.5 min-w-0">
+                                <span class="text-xs font-bold px-2 py-0.5 rounded-md ${isSelected ? 'bg-indigo-600 text-white' : 'bg-slate-200/80 dark:bg-slate-700 text-slate-700 dark:text-slate-200'} shrink-0">
+                                    Day ${toBnNum(d.dayNumber)}
+                                </span>
+                                <div class="truncate">
+                                    <div class="flex items-center gap-1.5">
+                                        <p class="text-xs sm:text-sm font-bold text-slate-800 dark:text-slate-100 truncate">${dateStr}</p>
+                                        ${hasExtra ? '<span class="w-2 h-2 rounded-full bg-purple-500 shrink-0" title="Extra Mission আছে"></span>' : ''}
+                                    </div>
+                                    <p class="text-[11px] text-slate-500 dark:text-slate-400">অধ্যায়ের ${toBnNum(d.chapterDayNum)}ম দিন</p>
+                                </div>
+                            </div>
+
+                            <button onclick="event.stopPropagation(); toggleDayComplete(${d.dayIndex})" class="w-7 h-7 rounded-lg border-2 flex items-center justify-center transition shrink-0 ${isDone ? 'bg-emerald-500 border-emerald-500 text-white' : 'bg-white dark:bg-slate-900 border-slate-300 dark:border-slate-600 hover:border-emerald-400 text-transparent'}" title="টিক দাও">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path></svg>
+                            </button>
+                        </div>
+                    `;
+                }).join('');
+
+                return `
+                    <div class="bg-white dark:bg-slate-900 rounded-2xl border ${isChapDone ? 'border-emerald-300 dark:border-emerald-500/40' : 'border-slate-200/80 dark:border-slate-800'} p-4 sm:p-5 shadow-sm">
+                        <div class="flex flex-wrap items-start justify-between gap-2 mb-3">
+                            <div>
+                                <div class="flex items-center gap-2">
+                                    <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-md border ${badgeStyle}">${chap.subject}</span>
+                                    <span class="text-xs font-semibold text-slate-500 dark:text-slate-400">${dateRangeText} (${toBnNum(chap.totalDays)} দিন)</span>
+                                </div>
+                                <h3 class="text-base sm:text-lg font-bold text-slate-900 dark:text-white mt-1.5 flex items-center gap-1.5">
+                                    ${chapPrefix}<span>${chap.title}</span>
+                                    ${isChapDone ? '<span class="text-xs bg-emerald-100 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 px-2 py-0.5 rounded-full font-bold">কমপ্লিট ✓</span>' : ''}
+                                </h3>
+                            </div>
+                            <span class="text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 px-2.5 py-1 rounded-lg">
+                                ${toBnNum(completedInChap)}/${toBnNum(chap.totalDays)} দিন
+                            </span>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+                            ${dayPillsHtml}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            document.getElementById('routineListContainer').innerHTML = html;
+        }
+
+        // ==========================================
+        // 11. BACKUP / RESTORE
+        // ==========================================
+        function downloadBlob(blob, filename) {
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = filename;
+            document.body.appendChild(link);
+            link.click();
+            link.remove();
+            setTimeout(() => URL.revokeObjectURL(url), 1000);
+        }
+
+        function exportBackup() {
+            const payload = {
+                app: 'HSC 2027 Pro Study Command Center',
+                version: 6,
+                exportedAt: new Date().toISOString(),
+                state: appState
+            };
+            const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+            downloadBlob(blob, `HSC-2027-Study-Backup-${localDateKey()}.json`);
+            showToast('Backup ফাইল তৈরি হয়েছে। নিরাপদ জায়গায় রেখে দাও।');
+        }
+
+        function importBackupFile(event) {
+            const file = event.target.files?.[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = () => {
+                try {
+                    const parsed = JSON.parse(String(reader.result || ''));
+                    const incoming = parsed?.state && typeof parsed.state === 'object' ? parsed.state : parsed;
+                    const validKeys = ['completedDays', 'checklists', 'customMissions', 'dailyNotes', 'studyMinutes', 'studySeconds', 'shiftDays', 'revisionTasks', 'examResults', 'weakTopics'];
+                    if (!incoming || typeof incoming !== 'object' || Array.isArray(incoming) || !validKeys.some(key => key in incoming)) {
+                        throw new Error('এটি HSC Study Command Center-এর backup নয়।');
+                    }
+                    const defaults = {
+                        shiftDays: 0, completedDays: {}, checklists: {}, customMissions: {},
+                        dailyNotes: {}, studyMinutes: {}, studySeconds: {},
+                        startDate: localDateKey(), lastOpenedDate: localDateKey(),
+                        selectedDayIndex: 0, activeView: 'today', activeFilter: 'ALL',
+                        searchQuery: '', darkMode: false, weeklyTargetHours: 14,
+                        revisionTasks: [], examResults: [], weakTopics: []
+                    };
+                    appState = { ...defaults, ...incoming };
+                    if (!appState.studySeconds || typeof appState.studySeconds !== 'object') appState.studySeconds = {};
+                    normalizeCustomMissions();
+                    if (!Array.isArray(appState.revisionTasks)) appState.revisionTasks = [];
+                    if (!Array.isArray(appState.examResults)) appState.examResults = [];
+                    if (!Array.isArray(appState.weakTopics)) appState.weakTopics = [];
+                    appState.weeklyTargetHours = Math.min(80, Math.max(1, Number(appState.weeklyTargetHours) || 14));
+                    if (!appState.studyMinutes || typeof appState.studyMinutes !== 'object') appState.studyMinutes = {};
+                    appState.shiftDays = Math.max(0, Math.floor(Number(appState.shiftDays) || 0));
+                    appState.selectedDayIndex = Math.max(0, Math.min(ALL_DAYS.length - 1, Math.floor(Number(appState.selectedDayIndex) || 0)));
+                    appState.lastOpenedDate = localDateKey();
+                    saveState();
+                    applyTheme();
+                    renderAll();
+                    showToast('Backup restore সফল হয়েছে।');
+                } catch (error) {
+                    console.error('Backup restore error:', error);
+                    showToast(error.message || 'Backup ফাইল পড়া যায়নি।');
+                } finally {
+                    event.target.value = '';
+                }
+            };
+            reader.onerror = () => {
+                showToast('ফাইলটি পড়া যায়নি। আবার চেষ্টা করো।');
+                event.target.value = '';
+            };
+            reader.readAsText(file);
+        }
+
+        // ==========================================
+        // 12. TOAST & MASTER RENDER
+        // ==========================================
+        let toastTimeout = null;
+        function showToast(msg) {
+            const box = document.getElementById('toastBox');
+            document.getElementById('toastMessage').textContent = msg;
+            box.classList.remove('translate-y-24', 'opacity-0');
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                box.classList.add('translate-y-24', 'opacity-0');
+            }, 3000);
+        }
+
+        function renderAll() {
+            renderHeaderStats();
+            renderActiveCard();
+            renderCustomMissions();
+            renderSubjectAnalytics();
+            renderStudyLab();
+            renderTabs();
+            renderRoutineList();
+            switchMainView(appState.activeView || 'today');
+        }
+
+        // ==========================================
+        // 12. BOOTSTRAP APPLICATION
+        // ==========================================
+        window.addEventListener('DOMContentLoaded', () => {
+            buildDaysList();
+            loadState();
+            safeLabArrays();
+            const examDate = document.getElementById('examDateInput');
+            if (examDate) examDate.value = localDateKey();
+            syncSelectedDayToCalendar();
+            populateChapterJumpDropdown();
+            updateTimerDisplay();
+            renderAll();
+        });
+
+        // Install prompt is available on supported HTTPS origins (for example GitHub Pages).
+        window.addEventListener('beforeinstallprompt', (event) => {
+            event.preventDefault();
+            deferredInstallPrompt = event;
+            const installBtn = document.getElementById('installAppBtn');
+            if (installBtn) installBtn.classList.remove('hidden');
+        });
+
+        async function installApp() {
+            if (!deferredInstallPrompt) {
+                showToast('Chrome মেনু থেকে “Install app” বা “Add to Home screen” বেছে নাও।');
+                return;
+            }
+            deferredInstallPrompt.prompt();
+            await deferredInstallPrompt.userChoice;
+            deferredInstallPrompt = null;
+            const installBtn = document.getElementById('installAppBtn');
+            if (installBtn) installBtn.classList.add('hidden');
+        }
+
+        window.addEventListener('appinstalled', () => {
+            const installBtn = document.getElementById('installAppBtn');
+            if (installBtn) installBtn.classList.add('hidden');
+            showToast('HSC Study Command Center ইনস্টল হয়েছে।');
+        });
+
+        if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('./sw.js').catch(error => console.warn('Service worker registration failed:', error));
+            });
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,330 @@
+{
+  "entities": {
+    "UserExamSettings": {
+      "title": "UserExamSettings",
+      "description": "User exam countdown and routine calibration settings",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Firebase Auth UID of owner" },
+        "examTitle": { "type": "string", "description": "HSC exam display title" },
+        "examDateEpochDay": { "type": "integer", "description": "Optional target exam epoch day" },
+        "routineStartEpochDay": { "type": "integer", "description": "154-day routine start epoch day" },
+        "shiftDays": { "type": "integer", "description": "Number of shifted days" },
+        "selectedRoutineDayIndex": { "type": "integer", "description": "Active routine day index 0..153" },
+        "weeklyTargetHours": { "type": "integer", "description": "Weekly study target hours 1..80" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp" }
+      },
+      "required": ["userId", "examTitle", "routineStartEpochDay", "shiftDays", "selectedRoutineDayIndex", "weeklyTargetHours", "createdAt", "updatedAt"]
+    },
+    "CloudSubject": {
+      "title": "CloudSubject",
+      "description": "HSC syllabus subject record",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "name": { "type": "string" },
+        "colorKey": { "type": "string" },
+        "sortOrder": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "name", "colorKey", "sortOrder", "createdAt", "updatedAt"]
+    },
+    "CloudChapter": {
+      "title": "CloudChapter",
+      "description": "Syllabus chapter progress record",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "subjectName": { "type": "string" },
+        "paperNumber": { "type": "integer" },
+        "title": { "type": "string" },
+        "sortOrder": { "type": "integer" },
+        "completed": { "type": "boolean" },
+        "completedAtEpochDay": { "type": "integer" },
+        "completedAtTimestamp": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "subjectName", "paperNumber", "title", "sortOrder", "completed", "createdAt", "updatedAt"]
+    },
+    "CloudMission": {
+      "title": "CloudMission",
+      "description": "Target mission spanning selected chapters",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "title": { "type": "string" },
+        "startEpochDay": { "type": "integer" },
+        "endEpochDay": { "type": "integer" },
+        "targetChapterCount": { "type": "integer" },
+        "dailyTargetCount": { "type": "integer" },
+        "createdAtTimestamp": { "type": "integer" },
+        "chapterKeys": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "title", "startEpochDay", "endEpochDay", "targetChapterCount", "dailyTargetCount", "createdAtTimestamp", "chapterKeys", "createdAt", "updatedAt"]
+    },
+    "CloudRoutineDay": {
+      "title": "CloudRoutineDay",
+      "description": "State for a day in the 154-day routine",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "dayIndex": { "type": "integer" },
+        "completed": { "type": "boolean" },
+        "check0": { "type": "boolean" },
+        "check1": { "type": "boolean" },
+        "check2": { "type": "boolean" },
+        "check3": { "type": "boolean" },
+        "check4": { "type": "boolean" },
+        "dailyNote": { "type": "string" },
+        "studySeconds": { "type": "integer" },
+        "completedEpochDay": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "dayIndex", "completed", "check0", "check1", "check2", "check3", "check4", "dailyNote", "studySeconds", "createdAt", "updatedAt"]
+    },
+    "CloudExtraMission": {
+      "title": "CloudExtraMission",
+      "description": "Custom daily extra mission item",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "dayIndex": { "type": "integer" },
+        "title": { "type": "string" },
+        "done": { "type": "boolean" },
+        "createdAtTimestamp": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "dayIndex", "title", "done", "createdAtTimestamp", "createdAt", "updatedAt"]
+    },
+    "CloudRevisionTask": {
+      "title": "CloudRevisionTask",
+      "description": "Scheduled revision reminder item",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "chapterId": { "type": "string" },
+        "chapterTitle": { "type": "string" },
+        "subjectLabel": { "type": "string" },
+        "sourceDayIndex": { "type": "integer" },
+        "intervalDays": { "type": "integer" },
+        "dueEpochDay": { "type": "integer" },
+        "done": { "type": "boolean" },
+        "completedEpochDay": { "type": "integer" },
+        "manual": { "type": "boolean" },
+        "cycleNumber": { "type": "integer" },
+        "autoRepeat": { "type": "boolean" },
+        "sourceType": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "chapterId", "chapterTitle", "subjectLabel", "sourceDayIndex", "intervalDays", "dueEpochDay", "done", "manual", "cycleNumber", "autoRepeat", "sourceType", "createdAt", "updatedAt"]
+    },
+    "CloudExamResult": {
+      "title": "CloudExamResult",
+      "description": "Logged mock test or exam score",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "examName": { "type": "string" },
+        "subject": { "type": "string" },
+        "examDateEpochDay": { "type": "integer" },
+        "obtainedMarks": { "type": "number" },
+        "totalMarks": { "type": "number" },
+        "createdAtTimestamp": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "examName", "subject", "examDateEpochDay", "obtainedMarks", "totalMarks", "createdAtTimestamp", "createdAt", "updatedAt"]
+    },
+    "CloudWeakTopic": {
+      "title": "CloudWeakTopic",
+      "description": "Weak topic logged for targeted revision",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "subject": { "type": "string" },
+        "topicTitle": { "type": "string" },
+        "problemNote": { "type": "string" },
+        "resolved": { "type": "boolean" },
+        "createdEpochDay": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "subject", "topicTitle", "problemNote", "resolved", "createdEpochDay", "createdAt", "updatedAt"]
+    },
+    "CloudStudyVideo": {
+      "title": "CloudStudyVideo",
+      "description": "Saved YouTube lecture video or playlist course",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "title": { "type": "string" },
+        "originalUrl": { "type": "string" },
+        "videoId": { "type": "string" },
+        "playlistId": { "type": "string" },
+        "subjectLabel": { "type": "string" },
+        "playlist": { "type": "boolean" },
+        "watched": { "type": "boolean" },
+        "createdAtTimestamp": { "type": "integer" },
+        "lastWatchedVideoId": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "title", "originalUrl", "subjectLabel", "playlist", "watched", "createdAtTimestamp", "createdAt", "updatedAt"]
+    },
+    "CloudPlaylistEpisode": {
+      "title": "CloudPlaylistEpisode",
+      "description": "Playlist episode progress record",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "courseOriginalUrl": { "type": "string" },
+        "videoId": { "type": "string" },
+        "episodeIndex": { "type": "integer" },
+        "title": { "type": "string" },
+        "durationText": { "type": "string" },
+        "watched": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "courseOriginalUrl", "videoId", "episodeIndex", "title", "durationText", "watched", "createdAt", "updatedAt"]
+    },
+    "CloudDailyStudyLog": {
+      "title": "CloudDailyStudyLog",
+      "description": "Daily Pomodoro, online study, and completion counters",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "epochDay": { "type": "integer" },
+        "pomodoroSeconds": { "type": "integer" },
+        "onlineStudySeconds": { "type": "integer" },
+        "chaptersCompleted": { "type": "integer" },
+        "revisionsCompleted": { "type": "integer" },
+        "routineDaysCompleted": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "epochDay", "pomodoroSeconds", "onlineStudySeconds", "chaptersCompleted", "revisionsCompleted", "routineDaysCompleted", "createdAt", "updatedAt"]
+    },
+    "CloudMentorConversation": {
+      "title": "CloudMentorConversation",
+      "description": "Multi-turn AI mentor conversation metadata",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "localConversationId": { "type": "integer" },
+        "title": { "type": "string" },
+        "summary": { "type": "string" },
+        "messageCountAtSummary": { "type": "integer" },
+        "createdAtTimestamp": { "type": "integer" },
+        "updatedAtTimestamp": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "localConversationId", "title", "summary", "messageCountAtSummary", "createdAtTimestamp", "updatedAtTimestamp", "createdAt", "updatedAt"]
+    },
+    "CloudMentorMessage": {
+      "title": "CloudMentorMessage",
+      "description": "Persisted message turn inside a mentor conversation",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "conversationKey": { "type": "string" },
+        "fromUser": { "type": "boolean" },
+        "text": { "type": "string" },
+        "hasImage": { "type": "boolean" },
+        "error": { "type": "boolean" },
+        "createdAtTimestamp": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "conversationKey", "fromUser", "text", "hasImage", "error", "createdAtTimestamp", "createdAt", "updatedAt"]
+    },
+    "CloudMentorMemory": {
+      "title": "CloudMentorMemory",
+      "description": "Structured long-term personal and study memory",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "category": { "type": "string", "enum": ["GOAL", "WEAKNESS", "PREFERENCE", "STUDY_PLAN", "DECISION", "ACADEMIC_NOTE"] },
+        "memoryKey": { "type": "string" },
+        "content": { "type": "string" },
+        "importance": { "type": "integer" },
+        "createdAtTimestamp": { "type": "integer" },
+        "updatedAtTimestamp": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "category", "memoryKey", "content", "importance", "createdAtTimestamp", "updatedAtTimestamp", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/settings/{settingId}": {
+      "schema": { "$ref": "#/entities/UserExamSettings" },
+      "description": "User exam and routine settings document"
+    },
+    "/users/{userId}/subjects/{subjectId}": {
+      "schema": { "$ref": "#/entities/CloudSubject" },
+      "description": "User syllabus subjects"
+    },
+    "/users/{userId}/chapters/{chapterId}": {
+      "schema": { "$ref": "#/entities/CloudChapter" },
+      "description": "User syllabus chapters"
+    },
+    "/users/{userId}/missions/{missionId}": {
+      "schema": { "$ref": "#/entities/CloudMission" },
+      "description": "User target missions"
+    },
+    "/users/{userId}/routine_days/{dayId}": {
+      "schema": { "$ref": "#/entities/CloudRoutineDay" },
+      "description": "User 154-day routine day progress"
+    },
+    "/users/{userId}/extra_missions/{itemId}": {
+      "schema": { "$ref": "#/entities/CloudExtraMission" },
+      "description": "User daily extra missions"
+    },
+    "/users/{userId}/revision_tasks/{taskId}": {
+      "schema": { "$ref": "#/entities/CloudRevisionTask" },
+      "description": "User revision schedule items"
+    },
+    "/users/{userId}/exam_results/{resultId}": {
+      "schema": { "$ref": "#/entities/CloudExamResult" },
+      "description": "User logged exam marks"
+    },
+    "/users/{userId}/weak_topics/{topicId}": {
+      "schema": { "$ref": "#/entities/CloudWeakTopic" },
+      "description": "User weak topics"
+    },
+    "/users/{userId}/study_videos/{videoId}": {
+      "schema": { "$ref": "#/entities/CloudStudyVideo" },
+      "description": "User saved lecture videos and playlists"
+    },
+    "/users/{userId}/playlist_episodes/{episodeId}": {
+      "schema": { "$ref": "#/entities/CloudPlaylistEpisode" },
+      "description": "User playlist episode completion state"
+    },
+    "/users/{userId}/daily_logs/{logId}": {
+      "schema": { "$ref": "#/entities/CloudDailyStudyLog" },
+      "description": "User daily study time and completion counters"
+    },
+    "/users/{userId}/mentor_conversations/{convId}": {
+      "schema": { "$ref": "#/entities/CloudMentorConversation" },
+      "description": "User AI mentor conversation sessions"
+    },
+    "/users/{userId}/mentor_messages/{msgId}": {
+      "schema": { "$ref": "#/entities/CloudMentorMessage" },
+      "description": "User AI mentor message history"
+    },
+    "/users/{userId}/mentor_memories/{memId}": {
+      "schema": { "$ref": "#/entities/CloudMentorMemory" },
+      "description": "User structured long-term AI study memories"
+    }
+  }
+}
